@@ -167,7 +167,7 @@ const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "zoomSecret" | "done">("assembling");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "focusSecret" | "zoomSecret" | "done">("assembling");
   const [assembled, setAssembled] = useState(false);
 
   // Entrance: pieces fly in and assemble
@@ -192,20 +192,17 @@ export default function Login() {
   const centerY = rows / 2;
 
   const handlePieceClick = useCallback((index: number) => {
-    if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
+    if (index !== SECRET_PIECE || phase !== "idle") return;
 
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // After others start flying out, zoom the secret piece
-    setTimeout(() => {
-      setPhase("zoomSecret");
-    }, 600);
-
-    // Navigate once zoom fills screen
-    setTimeout(() => {
-      navigate("/");
-    }, 1400);
+    // Let others disassemble while secret stays anchored
+    setTimeout(() => setPhase("focusSecret"), 550);
+    // Then zoom secret piece to fill screen
+    setTimeout(() => setPhase("zoomSecret"), 900);
+    // Land on home once zoom is almost complete
+    setTimeout(() => navigate("/"), 1550);
   }, [phase, navigate]);
 
   return (
