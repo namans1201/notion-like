@@ -142,5 +142,6 @@ export function useNotes() {
     createFolder,
     deleteFolder,
     renameFolder,
+    changeFolderColor,
   };
 }
