@@ -203,6 +203,17 @@ const Index = () => {
                 </button>
               </div>
             )}
+
+            {/* Floating create note button */}
+            {!showTrash && (
+              <button
+                onClick={() => createNote()}
+                className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors flex items-center justify-center z-10"
+                title="New Note"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            )}
           </main>
         </div>
       </div>
