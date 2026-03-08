@@ -39,6 +39,7 @@ const Index = () => {
     createFolder,
     deleteFolder,
     renameFolder,
+    changeFolderColor,
   } = useNotes();
 
   const handleSelectNote = useCallback((id: string) => {
