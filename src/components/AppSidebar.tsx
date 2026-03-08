@@ -86,12 +86,31 @@ export default function AppSidebar({
   onChangeFolderColor,
   onShowTrash,
   onGoHome,
+  onMoveNote,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [colorPickerFolderId, setColorPickerFolderId] = useState<string | null>(null);
+  const [dragOverTarget, setDragOverTarget] = useState<string | null>(null);
+
+  const handleDragStart = useCallback((e: React.DragEvent, noteId: string) => {
+    e.dataTransfer.setData("text/plain", noteId);
+    e.dataTransfer.effectAllowed = "move";
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, folderId: string | null) => {
+    e.preventDefault();
+    const noteId = e.dataTransfer.getData("text/plain");
+    if (noteId) onMoveNote(noteId, folderId);
+    setDragOverTarget(null);
+  }, [onMoveNote]);
 
   const handleCreateFolder = () => {
     if (newFolderName.trim()) {
