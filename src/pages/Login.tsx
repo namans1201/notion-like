@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const SECRET_PIECE = 38;
@@ -181,16 +181,11 @@ export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
   const [clickedSecret, setClickedSecret] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   const cols = 12;
   const rows = 7;
 
   const connectors = useMemo(() => buildConnectors(rows, cols), [rows, cols]);
-
-  useEffect(() => {
-    setIsLoaded(true);
-  }, []);
 
   const pieceW = 90;
   const pieceH = 90;
@@ -208,7 +203,7 @@ export default function Login() {
   };
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_88%)]">
+    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
 
       <svg
@@ -226,7 +221,6 @@ export default function Login() {
           const col = i % cols;
           const isSecret = i === SECRET_PIECE;
           const isHovered = hoveredPiece === i;
-          const delay = (row * 0.04 + col * 0.03) * 1000;
 
           const top = connectors.horizontal[row][col];
           const right = connectors.vertical[row][col + 1];
@@ -238,19 +232,13 @@ export default function Login() {
               key={i}
               transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
               className="cursor-pointer"
-              style={{
-                opacity: isLoaded ? 1 : 0,
-                transform: isLoaded ? "translateY(0)" : "translateY(8px)",
-                transition: "opacity 450ms ease-out, transform 450ms ease-out",
-                transitionDelay: `${delay}ms`,
-              }}
               onMouseEnter={() => setHoveredPiece(i)}
               onMouseLeave={() => setHoveredPiece(null)}
               onClick={() => handlePieceClick(i)}
             >
               <path
                 d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 98%)" : "hsl(0 0% 96%)"}
+                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
