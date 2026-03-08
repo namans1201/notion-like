@@ -274,7 +274,7 @@ export default function Login() {
             const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
-            const isSplitting = phase === "splitPieces" || phase === "zoomSecret" || phase === "done";
+            const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret" || phase === "done";
 
             let tx = baseX;
             let ty = baseY;
@@ -294,25 +294,29 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting && isSecret) {
-              // Secret piece: stays in place, shadow grows, then zooms
-              shadowFilter = "url(#piece-shadow-big)";
-              if (phase === "zoomSecret") {
-                // Scale from piece center — transformOrigin handles centering
-                // Just translate so piece center ends up at SVG center
+              tx = baseX;
+              ty = baseY;
+
+              if (phase === "splitPieces") {
+                shadowFilter = "url(#piece-shadow-focus)";
+                transitionStyle = `transform 0.25s ease`;
+                opacity = 1;
+              } else if (phase === "focusSecret") {
+                shadowFilter = "url(#piece-shadow-big)";
+                scale = 1.03;
+                transitionStyle = `transform 0.3s ease`;
+                opacity = 1;
+              } else if (phase === "zoomSecret") {
                 const pieceCenterX = baseX + pieceW / 2;
                 const pieceCenterY = baseY + pieceH / 2;
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
                 const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
+                shadowFilter = "url(#piece-shadow-big)";
                 tx = baseX + (svgCenterX - pieceCenterX);
                 ty = baseY + (svgCenterY - pieceCenterY);
                 scale = zoomScale;
-                transitionStyle = `transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)`;
-                opacity = 1;
-              } else {
-                tx = baseX;
-                ty = baseY;
-                transitionStyle = `transform 0.3s ease`;
+                transitionStyle = `transform 0.85s cubic-bezier(0.35, 0, 0.2, 1)`;
                 opacity = 1;
               }
             } else if (isSplitting) {
@@ -332,7 +336,8 @@ export default function Login() {
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
-                  transformOrigin: `${baseX + pieceW / 2}px ${baseY + pieceH / 2}px`,
+                  transformOrigin: "center",
+                  transformBox: "fill-box",
                   transition: transitionStyle,
                   opacity,
                   willChange: phase !== "idle" ? "transform, opacity" : "auto",
