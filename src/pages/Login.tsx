@@ -221,6 +221,7 @@ export default function Login() {
           const col = i % cols;
           const isSecret = i === SECRET_PIECE;
           const isHovered = hoveredPiece === i;
+          const delay = (row * 0.04 + col * 0.03) * 1000;
 
           const top = connectors.horizontal[row][col];
           const right = connectors.vertical[row][col + 1];
@@ -232,6 +233,10 @@ export default function Login() {
               key={i}
               transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
               className="cursor-pointer"
+              style={{
+                opacity: 0,
+                animation: `fade-in 0.5s ease-out ${delay}ms forwards`,
+              }}
               onMouseEnter={() => setHoveredPiece(i)}
               onMouseLeave={() => setHoveredPiece(null)}
               onClick={() => handlePieceClick(i)}
