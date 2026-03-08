@@ -97,7 +97,7 @@ const Index = () => {
     : isHome
       ? "Home"
       : activeFolderId === "__unfiled__"
-        ? "Unfiled Notes"
+        ? "All Notes"
         : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
 
   return (
