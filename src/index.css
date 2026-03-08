@@ -238,10 +238,22 @@
   @apply border border-border rounded-lg my-4;
 }
 .tiptap .toggle-block .toggle-summary {
-  @apply px-4 py-2 cursor-pointer font-medium text-sm select-none hover:bg-muted/50 transition-colors;
+  @apply px-4 py-2 cursor-pointer font-medium text-sm select-none hover:bg-muted/50 transition-colors list-none flex items-center gap-2;
+}
+.tiptap .toggle-block .toggle-summary::before {
+  content: "▶";
+  display: inline-block;
+  font-size: 0.65em;
+  transition: transform 0.2s ease;
+}
+.tiptap .toggle-block[data-open="true"] .toggle-summary::before {
+  transform: rotate(90deg);
 }
 .tiptap .toggle-block .toggle-content {
   @apply px-4 pb-3;
+}
+.tiptap .toggle-block:not([data-open="true"]) .toggle-content {
+  display: none;
 }
 
 /* Task list styles */
