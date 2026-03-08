@@ -244,9 +244,11 @@ export default function AppSidebar({
                       </span>
                       <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
                     </div>
-                    <p className="text-xs text-muted-foreground truncate w-full group-data-[collapsible=icon]:hidden">
-                      {note.locked ? "🔒 Locked" : (stripHtml(note.content).slice(0, 60) || "Empty note")}
-                    </p>
+                    {!note.locked && (
+                      <p className="text-xs text-muted-foreground truncate w-full group-data-[collapsible=icon]:hidden">
+                        {stripHtml(note.content).slice(0, 60) || "Empty note"}
+                      </p>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
