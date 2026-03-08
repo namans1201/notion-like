@@ -200,7 +200,7 @@ export default function Login() {
       setPhase("done");
       localStorage.setItem("notecraft-auth", "true");
       navigate("/");
-    }, 900);
+    }, 2200);
   }, [phase, navigate]);
 
   return (
@@ -263,7 +263,7 @@ export default function Login() {
             const exitOffY = (dy / dist) * exitMagnitude;
             // Seeded rotation: each piece gets a consistent slight rotation
             const rotAngle = ((seededRandom(i * 53 + 7) - 0.5) * 30); // -15° to +15°
-            const exitStagger = dist * 0.03; // 20-40ms feel per ring
+            const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "done";
@@ -289,7 +289,7 @@ export default function Login() {
               ty = baseY + exitOffY;
               rotation = rotAngle;
               scale = 0.3;
-              transitionStyle = `transform 550ms cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 400ms ease-out ${exitStagger + 0.1}s`;
+              transitionStyle = `transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 1s ease-out ${exitStagger + 0.2}s`;
               opacity = 0;
             }
 
