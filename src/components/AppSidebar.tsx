@@ -189,6 +189,24 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {/* Unfiled Notes — between Notes and Folders */}
+        <div className="px-4 group-data-[collapsible=icon]:px-2">
+          <button
+            onClick={() => { onShowTrash(false); onSelectFolder(null); }}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
+              activeFolderId === null && !isHome && !showTrash
+                ? "bg-muted text-foreground font-medium"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span className="group-data-[collapsible=icon]:hidden">
+              Unfiled Notes
+              <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
+            </span>
+          </button>
+        </div>
+
         {/* Folders */}
         <SidebarGroup>
           <div className="flex items-center justify-between px-2">
@@ -202,19 +220,6 @@ export default function AppSidebar({
           </div>
           <SidebarGroupContent>
             <SidebarMenu>
-              {/* Unfiled Notes */}
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => { onShowTrash(false); onSelectFolder(null); }}
-                  className={`${activeFolderId === null && !isHome && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
-                >
-                  <FileText className="w-4 h-4" />
-                  <span className="group-data-[collapsible=icon]:hidden">
-                    Unfiled Notes
-                    <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
-                  </span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
 
               {folders.map((folder) => (
                 <SidebarMenuItem key={folder.id}>
