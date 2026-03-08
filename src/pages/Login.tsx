@@ -167,7 +167,7 @@ const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "done">("assembling");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "zoomSecret" | "done">("assembling");
   const [assembled, setAssembled] = useState(false);
 
   // Entrance: pieces fly in and assemble
