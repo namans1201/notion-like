@@ -22,9 +22,25 @@ import {
   X,
   StickyNote,
   Lock,
+  Palette,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState } from "react";
+
+const FOLDER_COLORS = [
+  "hsl(210 50% 75%)",
+  "hsl(140 35% 65%)",
+  "hsl(25 55% 60%)",
+  "hsl(350 50% 65%)",
+  "hsl(270 40% 70%)",
+  "hsl(45 60% 60%)",
+  "hsl(180 40% 60%)",
+  "hsl(330 45% 70%)",
+  "hsl(200 60% 55%)",
+  "hsl(100 35% 60%)",
+  "hsl(0 0% 55%)",
+  "hsl(15 70% 55%)",
+];
 
 interface AppSidebarProps {
   notes: Note[];
@@ -40,6 +56,7 @@ interface AppSidebarProps {
   onCreateFolder: (name: string) => void;
   onDeleteFolder: (id: string) => void;
   onRenameFolder: (id: string, name: string) => void;
+  onChangeFolderColor: (id: string, color: string) => void;
 }
 
 export default function AppSidebar({
@@ -56,11 +73,13 @@ export default function AppSidebar({
   onCreateFolder,
   onDeleteFolder,
   onRenameFolder,
+  onChangeFolderColor,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [colorPickerFolderId, setColorPickerFolderId] = useState<string | null>(null);
 
   const handleCreateFolder = () => {
     if (newFolderName.trim()) {
@@ -164,34 +183,70 @@ export default function AppSidebar({
                       </button>
                     </div>
                   ) : (
-                    <SidebarMenuButton
-                      onClick={() => onSelectFolder(folder.id)}
-                      className={`group/folder ${activeFolderId === folder.id ? "bg-muted text-foreground font-medium" : ""}`}
-                    >
-                      <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
-                      <span className="flex-1 group-data-[collapsible=icon]:hidden">{folder.name}</span>
-                      <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
-                        <button
+                    <>
+                      <SidebarMenuButton
+                        onClick={() => onSelectFolder(folder.id)}
+                        className={`group/folder ${activeFolderId === folder.id ? "bg-muted text-foreground font-medium" : ""}`}
+                      >
+                        <div
+                          className="w-3 h-3 rounded-sm flex-shrink-0 cursor-pointer hover:ring-2 hover:ring-ring transition-all"
+                          style={{ backgroundColor: folder.color }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setEditingFolderId(folder.id);
-                            setEditingName(folder.name);
+                            setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id);
                           }}
-                          className="p-0.5 rounded hover:bg-background"
-                        >
-                          <Pencil className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDeleteFolder(folder.id);
-                          }}
-                          className="p-0.5 rounded hover:bg-background text-destructive"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </SidebarMenuButton>
+                          title="Change color"
+                        />
+                        <span className="flex-1 group-data-[collapsible=icon]:hidden">{folder.name}</span>
+                        <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingFolderId(folder.id);
+                              setEditingName(folder.name);
+                            }}
+                            className="p-0.5 rounded hover:bg-background"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id);
+                            }}
+                            className="p-0.5 rounded hover:bg-background"
+                          >
+                            <Palette className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteFolder(folder.id);
+                            }}
+                            className="p-0.5 rounded hover:bg-background text-destructive"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </SidebarMenuButton>
+                      {colorPickerFolderId === folder.id && (
+                        <div className="flex flex-wrap gap-1.5 px-3 py-2 bg-muted/50 rounded-md mx-1 mb-1">
+                          {FOLDER_COLORS.map((color) => (
+                            <button
+                              key={color}
+                              onClick={() => {
+                                onChangeFolderColor(folder.id, color);
+                                setColorPickerFolderId(null);
+                              }}
+                              className={`w-5 h-5 rounded-full transition-transform hover:scale-125 ${
+                                folder.color === color ? "ring-2 ring-ring ring-offset-1 ring-offset-background" : ""
+                              }`}
+                              style={{ backgroundColor: color }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
                 </SidebarMenuItem>
               ))}

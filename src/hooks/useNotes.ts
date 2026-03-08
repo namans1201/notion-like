@@ -99,6 +99,10 @@ export function useNotes() {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, name } : f)));
   }, []);
 
+  const changeFolderColor = useCallback((id: string, color: string) => {
+    setFolders(prev => prev.map(f => (f.id === id ? { ...f, color } : f)));
+  }, []);
+
   const filteredNotes = notes
     .filter(n => {
       if (activeFolderId && n.folderId !== activeFolderId) return false;
@@ -138,5 +142,6 @@ export function useNotes() {
     createFolder,
     deleteFolder,
     renameFolder,
+    changeFolderColor,
   };
 }
