@@ -167,12 +167,12 @@ export default function AppSidebar({
               {folders.map((folder) => (
                 <SidebarMenuItem key={folder.id}>
                   {editingFolderId === folder.id ? (
-                    <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden">
+                    <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden min-w-0">
                       <input
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleRenameFolder(folder.id)}
-                        className="flex-1 text-sm px-2 py-1 rounded border border-input bg-background"
+                        className="min-w-0 flex-1 text-sm px-2 py-1 rounded border border-input bg-background"
                         autoFocus
                       />
                       <button onClick={() => handleRenameFolder(folder.id)} className="p-1 text-accent">
