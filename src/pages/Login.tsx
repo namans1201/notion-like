@@ -319,11 +319,11 @@ export default function Login() {
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
                 const s = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
-                shadowFilter = "url(#piece-shadow-big)";
+                shadowFilter = "none";
                 tx = svgCenterX - cx * s;
                 ty = svgCenterY - cx * s;
                 scale = s;
-                transitionStyle = `transform 1.2s cubic-bezier(0.16, 1, 0.3, 1)`;
+                transitionStyle = `transform 1.4s cubic-bezier(0.22, 0.61, 0.36, 1)`;
                 opacity = 1;
               }
             } else if (isSplitting) {
