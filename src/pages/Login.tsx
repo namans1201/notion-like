@@ -224,6 +224,9 @@ export default function Login() {
             <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
             </filter>
+            <filter id="piece-shadow-focus" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2.5" stdDeviation="4" floodColor="hsl(0 0% 0%)" floodOpacity="0.25" />
+            </filter>
             <filter id="piece-shadow-big" x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="hsl(0 0% 0%)" floodOpacity="0.35" />
             </filter>
