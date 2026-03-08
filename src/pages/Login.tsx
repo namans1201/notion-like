@@ -159,9 +159,9 @@ function puzzlePiecePath(
   return parts.join(" ");
 }
 
-// Secret piece — upper right diagonal from center (row 2, col 8)
+// Secret piece — row 2, col 4
 const SECRET_ROW = 2;
-const SECRET_COL = 8;
+const SECRET_COL = 4;
 const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 
 export default function Login() {
