@@ -24,39 +24,16 @@ const Index = () => {
   }, [dark]);
 
   const {
-    notes,
-    allNotes,
-    unfiledCount,
-    folders,
-    activeNote,
-    activeNoteId,
-    activeFolderId,
-    searchQuery,
-    showTrash,
-    isHome,
-    trashedNotes,
-    trashedFolders,
-    setActiveNoteId,
-    setActiveFolderId,
-    setSearchQuery,
-    setShowTrash,
-    goHome,
-    createNote,
-    updateNote,
-    deleteNote,
-    togglePin,
-    toggleLock,
-    createFolder,
-    deleteFolder,
-    renameFolder,
-    changeFolderColor,
-    restoreNote,
-    restoreFolder,
-    permanentlyDeleteNote,
-    permanentlyDeleteFolder,
-    emptyTrash,
-    moveNote,
-    duplicateNote,
+    notes, allNotes, unfiledCount, folders, activeNote, activeNoteId, activeFolderId,
+    searchQuery, showTrash, isHome, showStarred, filterTag, allTags,
+    trashedNotes, trashedFolders,
+    setActiveNoteId, setActiveFolderId, setSearchQuery, setShowTrash,
+    setShowStarred, setFilterTag,
+    goHome, createNote, createNoteFromTemplate, updateNote, deleteNote,
+    togglePin, toggleLock, toggleStar, addTag, removeTag,
+    createFolder, deleteFolder, renameFolder, changeFolderColor,
+    restoreNote, restoreFolder, permanentlyDeleteNote, permanentlyDeleteFolder,
+    emptyTrash, moveNote, duplicateNote,
   } = useNotes();
 
   const handleSelectNote = useCallback((id: string) => {
@@ -104,6 +81,10 @@ const Index = () => {
           ? "Uncategorized"
           : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
 
+  const activeFolderName = activeNote?.folderId
+    ? folders.find(f => f.id === activeNote.folderId)?.name
+    : undefined;
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
@@ -118,10 +99,14 @@ const Index = () => {
           showTrash={showTrash}
           trashCount={trashCount}
           isHome={isHome}
+          showStarred={showStarred}
+          filterTag={filterTag}
+          allTags={allTags}
           onSelectNote={handleSelectNote}
           onSelectFolder={setActiveFolderId}
           onSearch={setSearchQuery}
           onCreateNote={() => createNote()}
+          onCreateNoteFromTemplate={createNoteFromTemplate}
           onCreateFolder={createFolder}
           onDeleteFolder={deleteFolder}
           onRenameFolder={renameFolder}
@@ -129,12 +114,18 @@ const Index = () => {
           onShowTrash={setShowTrash}
           onGoHome={goHome}
           onMoveNote={moveNote}
+          onToggleStarred={() => setShowStarred(!showStarred)}
+          onSetFilterTag={setFilterTag}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-12 flex items-center border-b border-border px-4 shrink-0">
             <SidebarTrigger className="mr-3" />
-            <span className="text-sm text-muted-foreground flex-1">{headerTitle}</span>
+            <span className="text-sm text-muted-foreground flex-1">
+              {headerTitle}
+              {showStarred && " · ⭐ Starred"}
+              {filterTag && ` · #${filterTag}`}
+            </span>
             <button
               onClick={() => setSettingsOpen(true)}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -176,11 +167,15 @@ const Index = () => {
               <NoteEditor
                 key={activeNote.id}
                 note={activeNote}
+                folderName={activeFolderName}
                 onUpdate={updateNote}
                 onDelete={deleteNote}
                 onTogglePin={togglePin}
                 onToggleLock={handleToggleLock}
+                onToggleStar={toggleStar}
                 onDuplicate={duplicateNote}
+                onAddTag={addTag}
+                onRemoveTag={removeTag}
               />
             ) : isHome && !activeNoteId ? (
               <HomeView

@@ -11,34 +11,19 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import {
-  Search,
-  Plus,
-  FileText,
-  Trash2,
-  Pin,
-  Pencil,
-  Check,
-  X,
-  Lock,
-  Palette,
+  Search, Plus, FileText, Trash2, Pin, Pencil, Check, X, Lock, Palette,
+  Star, Tag, Hash,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState, useCallback } from "react";
+import TemplateDialog from "@/components/TemplateDialog";
 const appIcon = "/app-icon.png";
 
 const FOLDER_COLORS = [
-  "hsl(210 50% 75%)",
-  "hsl(140 35% 65%)",
-  "hsl(25 55% 60%)",
-  "hsl(350 50% 65%)",
-  "hsl(270 40% 70%)",
-  "hsl(45 60% 60%)",
-  "hsl(180 40% 60%)",
-  "hsl(330 45% 70%)",
-  "hsl(200 60% 55%)",
-  "hsl(100 35% 60%)",
-  "hsl(0 0% 55%)",
-  "hsl(15 70% 55%)",
+  "hsl(210 50% 75%)", "hsl(140 35% 65%)", "hsl(25 55% 60%)",
+  "hsl(350 50% 65%)", "hsl(270 40% 70%)", "hsl(45 60% 60%)",
+  "hsl(180 40% 60%)", "hsl(330 45% 70%)", "hsl(200 60% 55%)",
+  "hsl(100 35% 60%)", "hsl(0 0% 55%)", "hsl(15 70% 55%)",
 ];
 
 interface AppSidebarProps {
@@ -52,10 +37,14 @@ interface AppSidebarProps {
   showTrash: boolean;
   trashCount: number;
   isHome: boolean;
+  showStarred: boolean;
+  filterTag: string | null;
+  allTags: string[];
   onSelectNote: (id: string) => void;
   onSelectFolder: (id: string | null) => void;
   onSearch: (query: string) => void;
   onCreateNote: () => void;
+  onCreateNoteFromTemplate: (title: string, content: string) => void;
   onCreateFolder: (name: string) => void;
   onDeleteFolder: (id: string) => void;
   onRenameFolder: (id: string, name: string) => void;
@@ -63,30 +52,17 @@ interface AppSidebarProps {
   onShowTrash: (show: boolean) => void;
   onGoHome: () => void;
   onMoveNote: (noteId: string, folderId: string | null) => void;
+  onToggleStarred: () => void;
+  onSetFilterTag: (tag: string | null) => void;
 }
 
 export default function AppSidebar({
-  notes,
-  allNotes,
-  folders,
-  activeNoteId,
-  activeFolderId,
-  searchQuery,
-  allNotesCount,
-  showTrash,
-  trashCount,
-  isHome,
-  onSelectNote,
-  onSelectFolder,
-  onSearch,
-  onCreateNote,
-  onCreateFolder,
-  onDeleteFolder,
-  onRenameFolder,
-  onChangeFolderColor,
-  onShowTrash,
-  onGoHome,
-  onMoveNote,
+  notes, allNotes, folders, activeNoteId, activeFolderId, searchQuery,
+  allNotesCount, showTrash, trashCount, isHome,
+  showStarred, filterTag, allTags,
+  onSelectNote, onSelectFolder, onSearch, onCreateNote, onCreateNoteFromTemplate,
+  onCreateFolder, onDeleteFolder, onRenameFolder, onChangeFolderColor,
+  onShowTrash, onGoHome, onMoveNote, onToggleStarred, onSetFilterTag,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
@@ -94,6 +70,7 @@ export default function AppSidebar({
   const [editingName, setEditingName] = useState("");
   const [colorPickerFolderId, setColorPickerFolderId] = useState<string | null>(null);
   const [dragOverTarget, setDragOverTarget] = useState<string | null>(null);
+  const [showTags, setShowTags] = useState(false);
 
   const handleDragStart = useCallback((e: React.DragEvent, noteId: string) => {
     e.dataTransfer.setData("text/plain", noteId);
@@ -130,7 +107,6 @@ export default function AppSidebar({
   const stripHtml = (html: string) => {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
-    // Walk block elements and insert newlines so text doesn't merge
     tmp.querySelectorAll("p, br, div, li, h1, h2, h3, h4, h5, h6").forEach(el => {
       el.prepend(document.createTextNode("\n"));
     });
@@ -140,7 +116,6 @@ export default function AppSidebar({
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
       <SidebarHeader className="p-4">
-        {/* Logo / Home button */}
         <button
           onClick={onGoHome}
           className="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity"
@@ -152,7 +127,6 @@ export default function AppSidebar({
           </span>
         </button>
 
-        {/* Search */}
         <div className="relative group-data-[collapsible=icon]:hidden">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
@@ -166,8 +140,8 @@ export default function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {/* New Note Button */}
-        <div className="px-4 mb-2 group-data-[collapsible=icon]:px-2">
+        {/* New Note + Template */}
+        <div className="px-4 mb-2 space-y-1.5 group-data-[collapsible=icon]:px-2">
           <button
             onClick={onCreateNote}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2"
@@ -175,9 +149,70 @@ export default function AppSidebar({
             <Plus className="w-4 h-4" />
             <span className="group-data-[collapsible=icon]:hidden">New Note</span>
           </button>
+          <div className="group-data-[collapsible=icon]:hidden">
+            <TemplateDialog onSelect={onCreateNoteFromTemplate} />
+          </div>
         </div>
 
-        {/* Notes List — above folders */}
+        {/* Starred filter */}
+        <div className="px-4 group-data-[collapsible=icon]:px-2">
+          <button
+            onClick={onToggleStarred}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
+              showStarred
+                ? "bg-muted text-foreground font-medium"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+          >
+            <Star className={`w-4 h-4 ${showStarred ? "fill-current" : ""}`} />
+            <span className="group-data-[collapsible=icon]:hidden">Starred</span>
+          </button>
+        </div>
+
+        {/* Tags filter */}
+        {allTags.length > 0 && (
+          <div className="px-4 group-data-[collapsible=icon]:hidden">
+            <button
+              onClick={() => setShowTags(!showTags)}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <Tag className="w-4 h-4" />
+              <span>Tags</span>
+              {filterTag && (
+                <span className="ml-auto text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
+                  #{filterTag}
+                </span>
+              )}
+            </button>
+            {showTags && (
+              <div className="flex flex-wrap gap-1 px-3 py-2">
+                {filterTag && (
+                  <button
+                    onClick={() => onSetFilterTag(null)}
+                    className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+                  >
+                    Clear filter
+                  </button>
+                )}
+                {allTags.map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => onSetFilterTag(filterTag === tag ? null : tag)}
+                    className={`text-xs px-2 py-0.5 rounded-full transition-colors ${
+                      filterTag === tag
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Notes List */}
         <SidebarGroup>
           <SidebarGroupLabel>Notes</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -198,6 +233,8 @@ export default function AppSidebar({
                     }`}
                   >
                     <div className="flex items-center gap-1.5 w-full">
+                      {note.icon && <span className="text-sm">{note.icon}</span>}
+                      {note.starred && <Star className="w-3 h-3 text-yellow-500 fill-yellow-500 flex-shrink-0" />}
                       {note.pinned && <Pin className="w-3 h-3 text-accent flex-shrink-0" />}
                       {note.locked && <Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" />}
                       <span className="font-medium text-sm break-words line-clamp-2 group-data-[collapsible=icon]:hidden">
@@ -210,6 +247,15 @@ export default function AppSidebar({
                         {stripHtml(note.content).slice(0, 80) || "Empty note"}
                       </p>
                     )}
+                    {note.tags.length > 0 && (
+                      <div className="flex gap-1 mt-0.5 group-data-[collapsible=icon]:hidden">
+                        {note.tags.slice(0, 3).map((tag) => (
+                          <span key={tag} className="text-[10px] px-1.5 py-0 rounded-full bg-muted text-muted-foreground">
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -217,7 +263,7 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* All Notes — shows every note */}
+        {/* All Notes */}
         <div className="px-4 group-data-[collapsible=icon]:px-2">
           <button
             onClick={() => { onShowTrash(false); onSelectFolder("__all__"); }}
@@ -248,8 +294,7 @@ export default function AppSidebar({
           </div>
           <SidebarGroupContent>
             <SidebarMenu>
-
-              {/* Uncategorized — fixed folder for unfiled notes */}
+              {/* Uncategorized */}
               <SidebarMenuItem
                 onDragOver={handleDragOver}
                 onDragEnter={() => setDragOverTarget("__uncategorized__")}
@@ -317,29 +362,19 @@ export default function AppSidebar({
                         </span>
                         <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingFolderId(folder.id);
-                              setEditingName(folder.name);
-                            }}
+                            onClick={(e) => { e.stopPropagation(); setEditingFolderId(folder.id); setEditingName(folder.name); }}
                             className="p-0.5 rounded hover:bg-background"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id);
-                            }}
+                            onClick={(e) => { e.stopPropagation(); setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id); }}
                             className="p-0.5 rounded hover:bg-background"
                           >
                             <Palette className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDeleteFolder(folder.id);
-                            }}
+                            onClick={(e) => { e.stopPropagation(); onDeleteFolder(folder.id); }}
                             className="p-0.5 rounded hover:bg-background text-destructive"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -351,10 +386,7 @@ export default function AppSidebar({
                           {FOLDER_COLORS.map((color) => (
                             <button
                               key={color}
-                              onClick={() => {
-                                onChangeFolderColor(folder.id, color);
-                                setColorPickerFolderId(null);
-                              }}
+                              onClick={() => { onChangeFolderColor(folder.id, color); setColorPickerFolderId(null); }}
                               className={`w-5 h-5 rounded-full transition-transform hover:scale-125 ${
                                 folder.color === color ? "ring-2 ring-ring ring-offset-1 ring-offset-background" : ""
                               }`}

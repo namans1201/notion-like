@@ -29,6 +29,8 @@ export function useNotes() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showTrash, setShowTrash] = useState(false);
   const [isHome, setIsHome] = useState(true);
+  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [showStarred, setShowStarred] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
@@ -85,6 +87,50 @@ export function useNotes() {
       prev.map(n => (n.id === id ? { ...n, locked: !n.locked } : n))
     );
   }, []);
+
+  const toggleStar = useCallback((id: string) => {
+    setNotes(prev =>
+      prev.map(n => (n.id === id ? { ...n, starred: !n.starred } : n))
+    );
+  }, []);
+
+  const addTag = useCallback((id: string, tag: string) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id && !n.tags.includes(tag)
+          ? { ...n, tags: [...n.tags, tag], updatedAt: new Date().toISOString() }
+          : n
+      )
+    );
+  }, []);
+
+  const removeTag = useCallback((id: string, tag: string) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id
+          ? { ...n, tags: n.tags.filter(t => t !== tag), updatedAt: new Date().toISOString() }
+          : n
+      )
+    );
+  }, []);
+
+  const createNoteFromTemplate = useCallback((title: string, content: string, folderId: string | null = null) => {
+    const resolvedFolderId = folderId ?? (activeFolderId && activeFolderId !== "__unfiled__" ? activeFolderId : null);
+    const note: Note = {
+      id: generateId(),
+      title,
+      content,
+      folderId: resolvedFolderId,
+      tags: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pinned: false,
+      locked: false,
+    };
+    setNotes(prev => [note, ...prev]);
+    setActiveNoteId(note.id);
+    return note;
+  }, [activeFolderId]);
 
   const createFolder = useCallback((name: string) => {
     const folder: Folder = {
@@ -222,10 +268,14 @@ export function useNotes() {
   // Filtered notes based on current view
   const filteredNotes = activeNotes
     .filter(n => {
+      // Starred filter
+      if (showStarred && !n.starred) return false;
+      // Tag filter
+      if (filterTag && !n.tags.includes(filterTag)) return false;
+
       if (isHome || activeFolderId === "__all__") {
         // Show all notes
       } else if (activeFolderId === "__unfiled__") {
-        // Only notes without a folder (Uncategorized)
         if (n.folderId) return false;
       } else if (activeFolderId) {
         if (n.folderId !== activeFolderId) return false;
@@ -245,6 +295,9 @@ export function useNotes() {
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
+  // All unique tags across notes
+  const allTags = Array.from(new Set(activeNotes.flatMap(n => n.tags))).sort();
+
   const activeNoteObj = notes.find(n => n.id === activeNoteId) ?? null;
 
   return {
@@ -258,18 +311,27 @@ export function useNotes() {
     searchQuery,
     showTrash,
     isHome,
+    showStarred,
+    filterTag,
+    allTags,
     trashedNotes,
     trashedFolders,
     setActiveNoteId,
     setActiveFolderId: selectFolder,
     setSearchQuery,
     setShowTrash,
+    setShowStarred,
+    setFilterTag,
     goHome,
     createNote,
+    createNoteFromTemplate,
     updateNote,
     deleteNote,
     togglePin,
     toggleLock,
+    toggleStar,
+    addTag,
+    removeTag,
     createFolder,
     deleteFolder,
     renameFolder,

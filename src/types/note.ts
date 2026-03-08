@@ -8,6 +8,7 @@ export interface Note {
   updatedAt: string;
   pinned: boolean;
   locked: boolean;
+  starred?: boolean;
   deleted?: boolean;
   deletedAt?: string;
   coverImage?: string;
