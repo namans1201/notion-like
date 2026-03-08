@@ -295,6 +295,7 @@ export default function Login() {
           viewBox={`0 0 ${svgW} ${svgH}`}
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0 w-full h-full"
+          ref={svgRef}
           style={{ overflow: "visible" }}
         >
           <defs>
