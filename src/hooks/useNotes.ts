@@ -29,6 +29,8 @@ export function useNotes() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showTrash, setShowTrash] = useState(false);
   const [isHome, setIsHome] = useState(true);
+  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [showStarred, setShowStarred] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
