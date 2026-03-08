@@ -190,8 +190,10 @@ export default function AppSidebar({
               {notes.map((note) => (
                 <SidebarMenuItem key={note.id}>
                   <SidebarMenuButton
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, note.id)}
                     onClick={() => { onShowTrash(false); onSelectNote(note.id); }}
-                    className={`flex-col items-start h-auto py-2.5 ${
+                    className={`flex-col items-start h-auto py-2.5 cursor-grab active:cursor-grabbing ${
                       activeNoteId === note.id && !showTrash ? "bg-muted text-foreground" : ""
                     }`}
                   >
