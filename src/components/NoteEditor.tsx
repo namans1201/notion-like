@@ -300,7 +300,7 @@ export default function NoteEditor({
         {tbBtn("Bold", () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"), <Bold className="w-4 h-4" />)}
         {tbBtn("Italic", () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"), <Italic className="w-4 h-4" />)}
         {tbBtn("Strikethrough", () => editor.chain().focus().toggleStrike().run(), editor.isActive("strike"), <Strikethrough className="w-4 h-4" />)}
-        {tbBtn("Inline Code (Ctrl+E)", () => editor.chain().focus().toggleCode().run(), editor.isActive("code"), <Code className="w-4 h-4" />)}
+        {tbBtn("Code", () => editor.chain().focus().toggleCodeBlock().run(), editor.isActive("codeBlock"), <Code className="w-4 h-4" />)}
         {tbBtn("Highlight", () => editor.chain().focus().toggleHighlight().run(), editor.isActive("highlight"), <Highlighter className="w-4 h-4" />)}
         <ColorPicker editor={editor} />
 
@@ -321,7 +321,7 @@ export default function NoteEditor({
         {tbBtn("Link", handleSetLink, editor.isActive("link"), <LinkIcon className="w-4 h-4" />)}
         {tbBtn("Image", handleInsertImage, undefined, <ImageIcon className="w-4 h-4" />)}
         {tbBtn("Table", handleInsertTable, undefined, <TableIcon className="w-4 h-4" />)}
-        {tbBtn("Code Block", () => editor.chain().focus().toggleCodeBlock().run(), editor.isActive("codeBlock"), <Code2 className="w-4 h-4" />)}
+        {tbBtn("Inline Code (Ctrl+E)", () => editor.chain().focus().toggleCode().run(), editor.isActive("code"), <Code2 className="w-4 h-4" />)}
         <EmojiPicker onSelect={(emoji) => editor.chain().focus().insertContent(emoji).run()} />
 
         <div className="w-px h-5 bg-border mx-1" />
