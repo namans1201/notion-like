@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
 import { Editor, Range, Extension } from "@tiptap/core";
+import { createRoot, Root } from "react-dom/client";
 import Suggestion from "@tiptap/suggestion";
 import {
   Heading1, Heading2, Heading3, List, ListOrdered, CheckSquare,
