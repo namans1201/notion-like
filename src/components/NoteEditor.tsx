@@ -13,7 +13,7 @@ import TableHeader from "@tiptap/extension-table-header";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import CharacterCount from "@tiptap/extension-character-count";
 import Color from "@tiptap/extension-color";
-import TextStyle from "@tiptap/extension-text-style";
+import { TextStyle } from "@tiptap/extension-text-style";
 import { common, createLowlight } from "lowlight";
 import { useEffect, useCallback, useRef, useState } from "react";
 import type { Note } from "@/types/note";
