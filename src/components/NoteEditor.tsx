@@ -59,6 +59,7 @@ export default function NoteEditor({
   const [newTag, setNewTag] = useState("");
   const [showTagInput, setShowTagInput] = useState(false);
   const [, forceUpdate] = useState(0);
+  const [spellCheck, setSpellCheck] = useState(false);
 
   const editor = useEditor({
     extensions: [
