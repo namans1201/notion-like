@@ -10,7 +10,7 @@ import { Table } from "@tiptap/extension-table";
 import { TableRow } from "@tiptap/extension-table-row";
 import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
-import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
+import { createCodeBlockWithLanguage } from "./editor/CodeBlockWithLanguage";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
 import { TextStyle } from "@tiptap/extension-text-style";
@@ -76,7 +76,7 @@ export default function NoteEditor({
       TableRow,
       TableCell,
       TableHeader,
-      CodeBlockLowlight.configure({ lowlight }),
+      createCodeBlockWithLanguage(lowlight),
       CharacterCount,
       Color,
       TextStyle,
