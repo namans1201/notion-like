@@ -194,18 +194,15 @@ export default function Login() {
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
-    // Phase 1: fade the title
-    setPhase("fadeTitle");
+    // Shatter immediately — title fades at the same time
+    setPhase("splitPieces");
 
-    // Phase 2: split pieces outward
-    setTimeout(() => setPhase("splitPieces"), 500);
-
-    // Phase 3: navigate after pieces fly out
+    // Navigate after pieces fly out
     setTimeout(() => {
       setPhase("done");
       localStorage.setItem("notecraft-auth", "true");
       navigate("/");
-    }, 1800);
+    }, 2000);
   }, [phase, navigate]);
 
   return (
