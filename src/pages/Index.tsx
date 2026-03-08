@@ -2,9 +2,17 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
 import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText } from "lucide-react";
+import { StickyNote, FileText, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const Index = () => {
+  const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("notecraft-theme", dark ? "dark" : "light");
+  }, [dark]);
+
   const {
     notes,
     allNotes,
@@ -48,11 +56,18 @@ const Index = () => {
           {/* Top bar */}
           <header className="h-12 flex items-center border-b border-border px-4 shrink-0">
             <SidebarTrigger className="mr-3" />
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground flex-1">
               {activeFolderId
                 ? folders.find((f) => f.id === activeFolderId)?.name ?? "All Notes"
                 : "All Notes"}
             </span>
+            <button
+              onClick={() => setDark((d) => !d)}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title={dark ? "Light mode" : "Dark mode"}
+            >
+              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
           </header>
 
           {/* Editor area */}
