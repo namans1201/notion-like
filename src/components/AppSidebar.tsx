@@ -244,13 +244,13 @@ export default function AppSidebar({
               ))}
 
               {isCreatingFolder && (
-                <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden">
+                <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden min-w-0">
                   <input
                     value={newFolderName}
                     onChange={(e) => setNewFolderName(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()}
                     placeholder="Folder name"
-                    className="flex-1 text-sm px-2 py-1 rounded border border-input bg-background"
+                    className="min-w-0 flex-1 text-sm px-2 py-1 rounded border border-input bg-background"
                     autoFocus
                   />
                   <button onClick={handleCreateFolder} className="p-1 text-accent">
