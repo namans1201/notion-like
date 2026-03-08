@@ -217,14 +217,22 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Unfiled Notes — between Notes and Folders */}
-        <div className="px-4 group-data-[collapsible=icon]:px-2">
+        {/* All Notes — drop target to remove from folder */}
+        <div
+          className="px-4 group-data-[collapsible=icon]:px-2"
+          onDragOver={handleDragOver}
+          onDragEnter={() => setDragOverTarget("__allnotes__")}
+          onDragLeave={() => setDragOverTarget(null)}
+          onDrop={(e) => handleDrop(e, null)}
+        >
           <button
             onClick={() => { onShowTrash(false); onSelectFolder(null); }}
             className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
-              activeFolderId === null && !isHome && !showTrash
-                ? "bg-muted text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              dragOverTarget === "__allnotes__"
+                ? "bg-primary/10 ring-2 ring-primary/50"
+                : activeFolderId === null && !isHome && !showTrash
+                  ? "bg-muted text-foreground font-medium"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
           >
             <FileText className="w-4 h-4" />
