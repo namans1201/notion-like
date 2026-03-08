@@ -184,9 +184,9 @@ export default function Login() {
 
   const pieceW = 90;
   const pieceH = 90;
-  const pad = 40;
-  const svgW = cols * pieceW + pad * 2;
-  const svgH = rows * pieceH + pad * 2;
+  const pad = 0;
+  const svgW = cols * pieceW;
+  const svgH = rows * pieceH;
 
   const centerX = cols / 2;
   const centerY = rows / 2;
