@@ -285,7 +285,13 @@ export default function AppSidebar({
                     <>
                       <SidebarMenuButton
                         onClick={() => { onShowTrash(false); onSelectFolder(folder.id); }}
-                        className={`group/folder ${activeFolderId === folder.id && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
+                        className={`group/folder transition-all ${
+                          dragOverTarget === folder.id
+                            ? "bg-primary/10 ring-2 ring-primary/50"
+                            : activeFolderId === folder.id && !showTrash
+                              ? "bg-muted text-foreground font-medium"
+                              : ""
+                        }`}
                       >
                         <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
                         <span className="flex-1 group-data-[collapsible=icon]:hidden">

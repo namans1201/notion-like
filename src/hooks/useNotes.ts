@@ -117,6 +117,14 @@ export function useNotes() {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, name } : f)));
   }, []);
 
+  const moveNote = useCallback((noteId: string, folderId: string | null) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === noteId ? { ...n, folderId, updatedAt: new Date().toISOString() } : n
+      )
+    );
+  }, []);
+
   const changeFolderColor = useCallback((id: string, color: string) => {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, color } : f)));
   }, []);
