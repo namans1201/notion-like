@@ -115,8 +115,8 @@ export const ToggleBlock = Node.create({
         dom,
         contentDOM,
         stopEvent: (event: Event) => {
-          const target = event.target as HTMLElement;
-          return titleEl.contains(target);
+          const target = event.target as HTMLElement | null;
+          return target === titleInput;
         },
         update: (updatedNode) => {
           if (updatedNode.type.name !== "toggleBlock") return false;
@@ -124,8 +124,8 @@ export const ToggleBlock = Node.create({
             "data-open",
             updatedNode.attrs.open ? "true" : "false"
           );
-          if (titleEl.textContent !== updatedNode.attrs.title) {
-            titleEl.textContent = updatedNode.attrs.title || "Toggle";
+          if (titleInput.value !== updatedNode.attrs.title) {
+            titleInput.value = updatedNode.attrs.title || "Toggle";
           }
           return true;
         },

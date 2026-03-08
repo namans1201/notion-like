@@ -259,15 +259,19 @@
 .tiptap .toggle-block[data-open="true"] .toggle-arrow {
   transform: rotate(90deg);
 }
-.tiptap .toggle-block .toggle-title {
+.tiptap .toggle-block .toggle-title-input {
   outline: none;
   cursor: text;
   flex: 1;
   min-width: 0;
-  user-select: text;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: hsl(var(--foreground));
+  font: inherit;
 }
-.tiptap .toggle-block .toggle-title:empty::before {
-  content: "Type a title...";
+.tiptap .toggle-block .toggle-title-input::placeholder {
   color: hsl(var(--muted-foreground));
 }
 .tiptap .toggle-block .toggle-content {
