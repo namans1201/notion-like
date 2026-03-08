@@ -14,18 +14,17 @@ import {
   Search,
   Plus,
   FileText,
-  FolderOpen,
   Trash2,
   Pin,
   Pencil,
   Check,
   X,
-  StickyNote,
   Lock,
   Palette,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState } from "react";
+import appIcon from "@/assets/app-icon.png";
 
 const FOLDER_COLORS = [
   "hsl(210 50% 75%)",
@@ -51,6 +50,7 @@ interface AppSidebarProps {
   allNotesCount: number;
   showTrash: boolean;
   trashCount: number;
+  isHome: boolean;
   onSelectNote: (id: string) => void;
   onSelectFolder: (id: string | null) => void;
   onSearch: (query: string) => void;
@@ -60,6 +60,7 @@ interface AppSidebarProps {
   onRenameFolder: (id: string, name: string) => void;
   onChangeFolderColor: (id: string, color: string) => void;
   onShowTrash: (show: boolean) => void;
+  onGoHome: () => void;
 }
 
 export default function AppSidebar({
@@ -71,6 +72,7 @@ export default function AppSidebar({
   allNotesCount,
   showTrash,
   trashCount,
+  isHome,
   onSelectNote,
   onSelectFolder,
   onSearch,
@@ -80,6 +82,7 @@ export default function AppSidebar({
   onRenameFolder,
   onChangeFolderColor,
   onShowTrash,
+  onGoHome,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
@@ -111,12 +114,17 @@ export default function AppSidebar({
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
       <SidebarHeader className="p-4">
-        <div className="flex items-center gap-2 mb-4">
-          <StickyNote className="w-6 h-6 text-accent" />
+        {/* Logo / Home button */}
+        <button
+          onClick={onGoHome}
+          className="flex items-center gap-2 mb-4 hover:opacity-80 transition-opacity"
+          title="Home"
+        >
+          <img src={appIcon} alt="NoteCraft" className="w-6 h-6" />
           <span className="text-lg font-bold font-serif group-data-[collapsible=icon]:hidden">
             NoteCraft
           </span>
-        </div>
+        </button>
 
         {/* Search */}
         <div className="relative group-data-[collapsible=icon]:hidden">
@@ -143,7 +151,7 @@ export default function AppSidebar({
           </button>
         </div>
 
-        {/* Notes List — now ABOVE folders */}
+        {/* Notes List — above folders */}
         <SidebarGroup>
           <SidebarGroupLabel>Notes</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -194,15 +202,15 @@ export default function AppSidebar({
           </div>
           <SidebarGroupContent>
             <SidebarMenu>
-              {/* All Notes */}
+              {/* Unfiled Notes */}
               <SidebarMenuItem>
                 <SidebarMenuButton
                   onClick={() => { onShowTrash(false); onSelectFolder(null); }}
-                  className={`${!activeFolderId && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
+                  className={`${activeFolderId === null && !isHome && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
                 >
                   <FileText className="w-4 h-4" />
                   <span className="group-data-[collapsible=icon]:hidden">
-                    All Notes
+                    Unfiled Notes
                     <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
                   </span>
                 </SidebarMenuButton>
@@ -311,7 +319,6 @@ export default function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className="p-4 group-data-[collapsible=icon]:p-2">
-        {/* Trash button */}
         <button
           onClick={() => { onShowTrash(true); }}
           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
@@ -326,9 +333,6 @@ export default function AppSidebar({
             )}
           </span>
         </button>
-        <p className="text-xs text-muted-foreground text-center group-data-[collapsible=icon]:hidden mt-1">
-          {allNotesCount} note{allNotesCount !== 1 ? "s" : ""}
-        </p>
       </SidebarFooter>
     </Sidebar>
   );

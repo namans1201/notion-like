@@ -25,9 +25,10 @@ export function useNotes() {
   const [notes, setNotes] = useState<Note[]>(() => loadFromStorage(NOTES_KEY, []));
   const [folders, setFolders] = useState<Folder[]>(() => loadFromStorage(FOLDERS_KEY, defaultFolders));
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [activeFolderId, setActiveFolderId] = useState<string | null>("__unfiled__");
   const [searchQuery, setSearchQuery] = useState("");
   const [showTrash, setShowTrash] = useState(false);
+  const [isHome, setIsHome] = useState(true);
 
   useEffect(() => {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
@@ -38,11 +39,13 @@ export function useNotes() {
   }, [folders]);
 
   const createNote = useCallback((folderId: string | null = null) => {
+    // When on home or unfiled, create note without folder
+    const resolvedFolderId = folderId ?? (activeFolderId && activeFolderId !== "__unfiled__" ? activeFolderId : null);
     const note: Note = {
       id: generateId(),
       title: "Untitled",
       content: "",
-      folderId: folderId ?? activeFolderId,
+      folderId: resolvedFolderId,
       tags: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -62,7 +65,6 @@ export function useNotes() {
     );
   }, []);
 
-  // Soft delete note
   const deleteNote = useCallback((id: string) => {
     setNotes(prev =>
       prev.map(n =>
@@ -95,7 +97,6 @@ export function useNotes() {
     return folder;
   }, []);
 
-  // Soft delete folder — also soft-delete its notes
   const deleteFolder = useCallback((id: string) => {
     const now = new Date().toISOString();
     setFolders(prev =>
@@ -106,7 +107,10 @@ export function useNotes() {
         n.folderId === id && !n.deleted ? { ...n, deleted: true, deletedAt: now } : n
       )
     );
-    if (activeFolderId === id) setActiveFolderId(null);
+    if (activeFolderId === id) {
+      setActiveFolderId("__unfiled__");
+      setIsHome(false);
+    }
   }, [activeFolderId]);
 
   const renameFolder = useCallback((id: string, name: string) => {
@@ -117,11 +121,9 @@ export function useNotes() {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, color } : f)));
   }, []);
 
-  // Trash operations
   const restoreNote = useCallback((id: string) => {
     const note = notes.find(n => n.id === id);
     if (!note) return;
-    // If note belongs to a deleted folder, restore that folder too
     if (note.folderId) {
       setFolders(prev =>
         prev.map(f =>
@@ -139,7 +141,6 @@ export function useNotes() {
   }, [notes]);
 
   const restoreFolder = useCallback((id: string) => {
-    // Restore folder and all its notes
     setFolders(prev =>
       prev.map(f =>
         f.id === id ? { ...f, deleted: false, deletedAt: undefined } : f
@@ -159,28 +160,50 @@ export function useNotes() {
   }, []);
 
   const permanentlyDeleteFolder = useCallback((id: string) => {
-    // Permanently delete folder and its trashed notes
     setFolders(prev => prev.filter(f => f.id !== id));
     setNotes(prev => prev.filter(n => !(n.folderId === id && n.deleted)));
   }, []);
 
   const emptyTrash = useCallback(() => {
-    const deletedFolderIds = new Set(folders.filter(f => f.deleted).map(f => f.id));
     setNotes(prev => prev.filter(n => !n.deleted));
     setFolders(prev => prev.filter(f => !f.deleted));
-  }, [folders]);
+  }, []);
+
+  const goHome = useCallback(() => {
+    setIsHome(true);
+    setActiveFolderId(null);
+    setShowTrash(false);
+    setActiveNoteId(null);
+  }, []);
+
+  const selectFolder = useCallback((id: string | null) => {
+    // null means "unfiled notes"
+    setIsHome(false);
+    setActiveFolderId(id ?? "__unfiled__");
+    setShowTrash(false);
+    setActiveNoteId(null);
+  }, []);
 
   // Active (non-deleted) items
   const activeNotes = notes.filter(n => !n.deleted);
   const activeFolders = folders.filter(f => !f.deleted);
-
-  // Trash items
   const trashedNotes = notes.filter(n => n.deleted);
   const trashedFolders = folders.filter(f => f.deleted);
 
+  // Unfiled notes count
+  const unfiledNotes = activeNotes.filter(n => !n.folderId);
+
+  // Filtered notes based on current view
   const filteredNotes = activeNotes
     .filter(n => {
-      if (activeFolderId && n.folderId !== activeFolderId) return false;
+      if (isHome) {
+        // Home shows all notes
+      } else if (activeFolderId === "__unfiled__") {
+        // Only notes without a folder
+        if (n.folderId) return false;
+      } else if (activeFolderId) {
+        if (n.folderId !== activeFolderId) return false;
+      }
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         return (
@@ -201,18 +224,21 @@ export function useNotes() {
   return {
     notes: filteredNotes,
     allNotes: activeNotes,
+    unfiledCount: unfiledNotes.length,
     folders: activeFolders,
     activeNote: activeNoteObj,
     activeNoteId,
     activeFolderId,
     searchQuery,
     showTrash,
+    isHome,
     trashedNotes,
     trashedFolders,
     setActiveNoteId,
-    setActiveFolderId,
+    setActiveFolderId: selectFolder,
     setSearchQuery,
     setShowTrash,
+    goHome,
     createNote,
     updateNote,
     deleteNote,

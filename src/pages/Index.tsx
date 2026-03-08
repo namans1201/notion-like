@@ -2,11 +2,13 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
 import TrashView from "@/components/TrashView";
+import HomeView from "@/components/HomeView";
 import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText, Moon, Sun, Lock, Settings } from "lucide-react";
+import { FileText, Moon, Sun, Lock, Settings } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { PasscodeSettings, PasscodePrompt } from "@/components/PasscodeDialog";
+import appIcon from "@/assets/app-icon.png";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -24,18 +26,21 @@ const Index = () => {
   const {
     notes,
     allNotes,
+    unfiledCount,
     folders,
     activeNote,
     activeNoteId,
     activeFolderId,
     searchQuery,
     showTrash,
+    isHome,
     trashedNotes,
     trashedFolders,
     setActiveNoteId,
     setActiveFolderId,
     setSearchQuery,
     setShowTrash,
+    goHome,
     createNote,
     updateNote,
     deleteNote,
@@ -87,6 +92,14 @@ const Index = () => {
 
   const trashCount = trashedNotes.length + trashedFolders.length;
 
+  const headerTitle = showTrash
+    ? "Trash"
+    : isHome
+      ? "Home"
+      : activeFolderId === "__unfiled__"
+        ? "Unfiled Notes"
+        : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
@@ -94,11 +107,12 @@ const Index = () => {
           notes={notes}
           folders={folders}
           activeNoteId={activeNoteId}
-          activeFolderId={activeFolderId}
+          activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId}
           searchQuery={searchQuery}
-          allNotesCount={allNotes.length}
+          allNotesCount={unfiledCount}
           showTrash={showTrash}
           trashCount={trashCount}
+          isHome={isHome}
           onSelectNote={handleSelectNote}
           onSelectFolder={setActiveFolderId}
           onSearch={setSearchQuery}
@@ -108,19 +122,13 @@ const Index = () => {
           onRenameFolder={renameFolder}
           onChangeFolderColor={changeFolderColor}
           onShowTrash={setShowTrash}
+          onGoHome={goHome}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Top bar */}
           <header className="h-12 flex items-center border-b border-border px-4 shrink-0">
             <SidebarTrigger className="mr-3" />
-            <span className="text-sm text-muted-foreground flex-1">
-              {showTrash
-                ? "Trash"
-                : activeFolderId
-                  ? folders.find((f) => f.id === activeFolderId)?.name ?? "All Notes"
-                  : "All Notes"}
-            </span>
+            <span className="text-sm text-muted-foreground flex-1">{headerTitle}</span>
             <button
               onClick={() => setSettingsOpen(true)}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -147,7 +155,6 @@ const Index = () => {
             </button>
           </header>
 
-          {/* Main area */}
           <main className="flex-1 overflow-hidden">
             {showTrash ? (
               <TrashView
@@ -168,10 +175,18 @@ const Index = () => {
                 onTogglePin={togglePin}
                 onToggleLock={handleToggleLock}
               />
+            ) : isHome && !activeNoteId ? (
+              <HomeView
+                folders={folders}
+                allNotes={allNotes}
+                onSelectFolder={setActiveFolderId}
+                onSelectNote={handleSelectNote}
+                onCreateNote={() => createNote()}
+              />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4">
                 <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
-                  <StickyNote className="w-8 h-8" />
+                  <img src={appIcon} alt="NoteCraft" className="w-8 h-8" />
                 </div>
                 <div className="text-center space-y-2">
                   <h2 className="text-xl font-serif font-bold text-foreground">NoteCraft</h2>
