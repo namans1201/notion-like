@@ -10,6 +10,8 @@ export interface Note {
   locked: boolean;
   deleted?: boolean;
   deletedAt?: string;
+  coverImage?: string;
+  icon?: string;
 }
 
 export interface Folder {

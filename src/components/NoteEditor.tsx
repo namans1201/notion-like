@@ -4,30 +4,30 @@ import Placeholder from "@tiptap/extension-placeholder";
 import Highlight from "@tiptap/extension-highlight";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
-import { useEffect, useCallback, useRef } from "react";
+import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
+import { Table } from "@tiptap/extension-table";
+import TableRow from "@tiptap/extension-table-row";
+import TableCell from "@tiptap/extension-table-cell";
+import TableHeader from "@tiptap/extension-table-header";
+import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
+import CharacterCount from "@tiptap/extension-character-count";
+import Color from "@tiptap/extension-color";
+import { TextStyle } from "@tiptap/extension-text-style";
+import { common, createLowlight } from "lowlight";
+import { useEffect, useCallback, useRef, useState } from "react";
 import type { Note } from "@/types/note";
 import {
-  Bold,
-  Italic,
-  Strikethrough,
-  Code,
-  List,
-  ListOrdered,
-  CheckSquare,
-  Heading1,
-  Heading2,
-  Heading3,
-  Quote,
-  Minus,
-  Highlighter,
-  Undo,
-  Redo,
-  Pin,
-  PinOff,
-  Trash2,
-  Lock,
-  Unlock,
+  Bold, Italic, Strikethrough, Code, List, ListOrdered, CheckSquare,
+  Heading1, Heading2, Heading3, Quote, Minus, Highlighter, Undo, Redo,
+  Pin, PinOff, Trash2, Lock, Unlock, Link as LinkIcon, Image as ImageIcon,
+  Table as TableIcon, Code2, Download, Copy, AlertCircle, SmilePlus,
 } from "lucide-react";
+import { SlashCommands } from "./editor/SlashCommandMenu";
+import { Callout } from "./editor/CalloutExtension";
+import BubbleToolbar from "./editor/BubbleToolbar";
+
+const lowlight = createLowlight(common);
 
 interface NoteEditorProps {
   note: Note;
@@ -35,20 +35,37 @@ interface NoteEditorProps {
   onDelete: (id: string) => void;
   onTogglePin: (id: string) => void;
   onToggleLock: (id: string) => void;
+  onDuplicate?: (id: string) => void;
 }
 
-export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onToggleLock }: NoteEditorProps) {
+const EMOJI_LIST = ["📝", "💡", "🎯", "🔥", "⭐", "📌", "🚀", "💎", "🎨", "📚", "✅", "❤️", "🧠", "🌟", "📋"];
+
+export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onToggleLock, onDuplicate }: NoteEditorProps) {
   const titleRef = useRef<HTMLInputElement>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
+        codeBlock: false, // replaced by lowlight version
       }),
-      Placeholder.configure({ placeholder: "Start writing..." }),
+      Placeholder.configure({ placeholder: "Type '/' for commands..." }),
       Highlight,
       TaskList,
       TaskItem.configure({ nested: true }),
+      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-primary underline cursor-pointer" } }),
+      Image.configure({ inline: false, allowBase64: true }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableCell,
+      TableHeader,
+      CodeBlockLowlight.configure({ lowlight }),
+      CharacterCount,
+      Color,
+      TextStyle,
+      SlashCommands,
+      Callout,
     ],
     content: note.content,
     onUpdate: ({ editor }) => {
@@ -65,7 +82,53 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
     if (editor && editor.getHTML() !== note.content) {
       editor.commands.setContent(note.content || "");
     }
-  }, [note.id]); // only reset on note switch
+  }, [note.id]);
+
+  const handleExportMarkdown = useCallback(() => {
+    // Simple HTML to text conversion for export
+    const el = document.createElement("div");
+    el.innerHTML = note.content;
+    const text = `# ${note.title}\n\n${el.innerText}`;
+    const blob = new Blob([text], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${note.title || "untitled"}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [note]);
+
+  const handleSetCover = useCallback(() => {
+    const url = window.prompt("Enter cover image URL:", note.coverImage || "");
+    if (url !== null) {
+      onUpdate(note.id, { coverImage: url || undefined });
+    }
+  }, [note, onUpdate]);
+
+  const handleSetLink = useCallback(() => {
+    if (!editor) return;
+    const prev = editor.getAttributes("link").href;
+    const url = window.prompt("Enter URL:", prev || "https://");
+    if (url === null) return;
+    if (url === "") {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    } else {
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
+    }
+  }, [editor]);
+
+  const handleInsertImage = useCallback(() => {
+    if (!editor) return;
+    const url = window.prompt("Enter image URL:");
+    if (url) {
+      (editor.chain().focus() as any).setImage({ src: url }).run();
+    }
+  }, [editor]);
+
+  const handleInsertTable = useCallback(() => {
+    if (!editor) return;
+    (editor.chain().focus() as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }, [editor]);
 
   const ToolbarButton = useCallback(
     ({ onClick, active, children, title }: { onClick: () => void; active?: boolean; children: React.ReactNode; title: string }) => (
@@ -85,10 +148,64 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
 
   if (!editor) return null;
 
+  const charCount = editor.storage.characterCount;
+
   return (
     <div className="flex flex-col h-full">
-      {/* Title */}
-      <div className="px-8 pt-8 pb-2">
+      {/* Cover Image */}
+      {note.coverImage && (
+        <div className="relative h-40 w-full overflow-hidden group">
+          <img src={note.coverImage} alt="Cover" className="w-full h-full object-cover" />
+          <button
+            onClick={handleSetCover}
+            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-2 py-1 rounded bg-background/80 text-xs text-foreground transition-opacity"
+          >
+            Change cover
+          </button>
+        </div>
+      )}
+
+      {/* Title with Icon */}
+      <div className="px-8 pt-6 pb-2">
+        <div className="flex items-center gap-2 mb-1">
+          <button
+            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            className="text-2xl hover:bg-muted rounded p-1 transition-colors relative"
+            title="Set icon"
+          >
+            {note.icon || "📄"}
+          </button>
+          {showEmojiPicker && (
+            <div className="absolute z-50 mt-12 p-2 rounded-lg border border-border bg-popover shadow-lg grid grid-cols-5 gap-1">
+              {EMOJI_LIST.map((emoji) => (
+                <button
+                  key={emoji}
+                  onClick={() => {
+                    onUpdate(note.id, { icon: emoji });
+                    setShowEmojiPicker(false);
+                  }}
+                  className="text-xl p-1.5 rounded hover:bg-muted transition-colors"
+                >
+                  {emoji}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  onUpdate(note.id, { icon: undefined });
+                  setShowEmojiPicker(false);
+                }}
+                className="text-xs p-1.5 rounded hover:bg-muted transition-colors col-span-5 text-muted-foreground"
+              >
+                Remove icon
+              </button>
+            </div>
+          )}
+          {!note.coverImage && (
+            <button onClick={handleSetCover} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              + Add cover
+            </button>
+          )}
+        </div>
         <input
           ref={titleRef}
           value={note.title}
@@ -98,11 +215,7 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
         />
         <p className="text-xs text-muted-foreground mt-1">
           {new Date(note.updatedAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
+            month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit",
           })}
         </p>
       </div>
@@ -151,8 +264,26 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
 
         <div className="w-px h-5 bg-border mx-1" />
 
+        <ToolbarButton title="Link" onClick={handleSetLink} active={editor.isActive("link")}>
+          <LinkIcon className="w-4 h-4" />
+        </ToolbarButton>
+        <ToolbarButton title="Image" onClick={handleInsertImage}>
+          <ImageIcon className="w-4 h-4" />
+        </ToolbarButton>
+        <ToolbarButton title="Table" onClick={handleInsertTable}>
+          <TableIcon className="w-4 h-4" />
+        </ToolbarButton>
+        <ToolbarButton title="Code Block" onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")}>
+          <Code2 className="w-4 h-4" />
+        </ToolbarButton>
+
+        <div className="w-px h-5 bg-border mx-1" />
+
         <ToolbarButton title="Blockquote" onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")}>
           <Quote className="w-4 h-4" />
+        </ToolbarButton>
+        <ToolbarButton title="Callout" onClick={() => (editor.chain().focus() as any).setCallout().run()}>
+          <AlertCircle className="w-4 h-4" />
         </ToolbarButton>
         <ToolbarButton title="Divider" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
           <Minus className="w-4 h-4" />
@@ -169,6 +300,14 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
 
         <div className="flex-1" />
 
+        <ToolbarButton title="Export Markdown" onClick={handleExportMarkdown}>
+          <Download className="w-4 h-4" />
+        </ToolbarButton>
+        {onDuplicate && (
+          <ToolbarButton title="Duplicate" onClick={() => onDuplicate(note.id)}>
+            <Copy className="w-4 h-4" />
+          </ToolbarButton>
+        )}
         <ToolbarButton title={note.pinned ? "Unpin" : "Pin"} onClick={() => onTogglePin(note.id)} active={note.pinned}>
           {note.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
         </ToolbarButton>
@@ -180,9 +319,16 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
         </ToolbarButton>
       </div>
 
-      {/* Editor */}
+      {/* Editor with Bubble Menu */}
       <div className="flex-1 overflow-y-auto px-8 py-4">
+        <BubbleToolbar editor={editor} />
         <EditorContent editor={editor} />
+      </div>
+
+      {/* Character / Word Count Footer */}
+      <div className="px-8 py-2 border-t border-border flex items-center gap-4 text-xs text-muted-foreground">
+        <span>{charCount?.characters?.() ?? 0} characters</span>
+        <span>{charCount?.words?.() ?? 0} words</span>
       </div>
     </div>
   );
