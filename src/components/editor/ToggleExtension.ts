@@ -77,7 +77,8 @@ export const ToggleBlock = Node.create({
       const titleInput = document.createElement("input");
       titleInput.type = "text";
       titleInput.classList.add("toggle-title-input");
-      titleInput.value = node.attrs.title || "Toggle";
+      titleInput.value = node.attrs.title || "";
+      titleInput.placeholder = "Untitled section";
       titleInput.setAttribute("aria-label", "Toggle title");
       titleInput.addEventListener("input", () => {
         const pos = getPos();
