@@ -309,7 +309,15 @@ export default function NoteEditor({
         <ToolbarButton title="Strikethrough" onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")}>
           <Strikethrough className="w-4 h-4" />
         </ToolbarButton>
-        <ToolbarButton title="Code" onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive("code")}>
+        <ToolbarButton title="Code" onClick={() => {
+          const { from, to } = editor.state.selection;
+          const text = editor.state.doc.textBetween(from, to, "\n");
+          if (text.includes("\n")) {
+            editor.chain().focus().toggleCodeBlock().run();
+          } else {
+            editor.chain().focus().toggleCode().run();
+          }
+        }} active={editor.isActive("code") || editor.isActive("codeBlock")}>
           <Code className="w-4 h-4" />
         </ToolbarButton>
         <ToolbarButton title="Highlight" onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive("highlight")}>
