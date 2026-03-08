@@ -182,7 +182,7 @@ export default function AppSidebar({
                       <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
                     </div>
                     {!note.locked && (
-                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full group-data-[collapsible=icon]:hidden">
+                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full whitespace-pre-line group-data-[collapsible=icon]:hidden">
                         {stripHtml(note.content).slice(0, 80) || "Empty note"}
                       </p>
                     )}
