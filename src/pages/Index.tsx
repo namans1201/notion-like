@@ -190,9 +190,7 @@ const Index = () => {
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
-                  <img src={appIcon} alt="NoteCraft" className="w-8 h-8" />
-                </div>
+                <img src={appIcon} alt="NoteCraft" className="w-12 h-12 dark:invert" />
                 <div className="text-center space-y-2">
                   <h2 className="text-xl font-serif font-bold text-foreground">NoteCraft</h2>
                   <p className="text-sm max-w-sm">
