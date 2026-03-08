@@ -194,26 +194,24 @@ export default function Login() {
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
+    // Auth immediately so home page starts loading
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
+    // Navigate as pieces begin flying out
     setTimeout(() => {
       navigate("/");
-    }, 1800);
+    }, 600);
   }, [phase, navigate]);
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-secondary">
-      {/* Smooth blend overlay — fades in as pieces disassemble */}
-      <div
-        className="absolute inset-0 z-10 pointer-events-none bg-background"
-        style={{
-          opacity: phase === "splitPieces" ? 1 : 0,
-          transition: phase === "splitPieces" ? "opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.4s" : "none",
-        }}
-      />
       <div
         className="absolute inset-0"
+        style={{
+          transition: phase === "done" ? "opacity 0.4s ease" : "none",
+          opacity: phase === "done" ? 0 : 1,
+        }}
       >
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
