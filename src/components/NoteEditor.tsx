@@ -29,6 +29,7 @@ import { SlashCommands } from "./editor/SlashCommandMenu";
 import { Callout } from "./editor/CalloutExtension";
 import { ToggleBlock } from "./editor/ToggleExtension";
 import BubbleToolbar from "./editor/BubbleToolbar";
+import KeyboardShortcuts from "./editor/KeyboardShortcuts";
 import ColorPicker from "./editor/ColorPicker";
 import EmojiPicker from "./editor/EmojiPicker";
 
@@ -157,20 +158,21 @@ export default function NoteEditor({
     }
   }, [newTag, note.id, onAddTag]);
 
-  const ToolbarButton = useCallback(
-    ({ onClick, active, children, title }: { onClick: () => void; active?: boolean; children: React.ReactNode; title: string }) => (
-      <button
-        type="button"
-        onClick={onClick}
-        title={title}
-        className={`p-1.5 rounded-md transition-colors ${
-          active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-        }`}
-      >
-        {children}
-      </button>
-    ),
-    []
+  const ToolbarButton = ({
+    onClick, active, children, title,
+  }: {
+    onClick: () => void; active?: boolean; children: React.ReactNode; title: string;
+  }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`p-1.5 rounded-md transition-colors ${
+        active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
   );
 
   if (!editor) return null;
@@ -403,6 +405,7 @@ export default function NoteEditor({
       <div className="flex-1 overflow-y-auto px-8 py-4 tiptap-editor-wrapper">
         <BubbleToolbar editor={editor} />
         <EditorContent editor={editor} />
+        <KeyboardShortcuts />
       </div>
 
       {/* Character / Word Count Footer */}
