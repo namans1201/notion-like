@@ -24,6 +24,14 @@ export const ToggleBlock = Node.create({
           return { "data-open": attributes.open ? "true" : "false" };
         },
       },
+      title: {
+        default: "Toggle",
+        parseHTML: (element: HTMLElement) =>
+          element.getAttribute("data-title") || "Toggle",
+        renderHTML: (attributes: Record<string, any>) => {
+          return { "data-title": attributes.title || "Toggle" };
+        },
+      },
     };
   },
 
@@ -35,7 +43,7 @@ export const ToggleBlock = Node.create({
     return [
       "div",
       mergeAttributes(HTMLAttributes, { class: "toggle-block" }),
-      ["div", { class: "toggle-summary" }, "Toggle"],
+      ["div", { class: "toggle-summary" }, HTMLAttributes["data-title"] || "Toggle"],
       ["div", { class: "toggle-content" }, 0],
     ];
   },
@@ -48,8 +56,10 @@ export const ToggleBlock = Node.create({
 
       const summary = document.createElement("div");
       summary.classList.add("toggle-summary");
-      summary.textContent = "Toggle";
-      summary.addEventListener("click", (e) => {
+
+      const arrow = document.createElement("span");
+      arrow.classList.add("toggle-arrow");
+      arrow.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         const pos = getPos();
@@ -64,6 +74,34 @@ export const ToggleBlock = Node.create({
         }
       });
 
+      const titleEl = document.createElement("span");
+      titleEl.classList.add("toggle-title");
+      titleEl.contentEditable = "true";
+      titleEl.textContent = node.attrs.title || "Toggle";
+      titleEl.addEventListener("input", () => {
+        const pos = getPos();
+        if (typeof pos === "number") {
+          editor.commands.command(({ tr }) => {
+            tr.setNodeAttribute(pos, "title", titleEl.textContent || "");
+            return true;
+          });
+        }
+      });
+      titleEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          titleEl.blur();
+        }
+        // Stop TipTap from handling these keys
+        e.stopPropagation();
+      });
+      titleEl.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+      });
+
+      summary.appendChild(arrow);
+      summary.appendChild(titleEl);
+
       const contentDOM = document.createElement("div");
       contentDOM.classList.add("toggle-content");
 
@@ -73,12 +111,19 @@ export const ToggleBlock = Node.create({
       return {
         dom,
         contentDOM,
+        stopEvent: (event: Event) => {
+          const target = event.target as HTMLElement;
+          return titleEl.contains(target);
+        },
         update: (updatedNode) => {
           if (updatedNode.type.name !== "toggleBlock") return false;
           dom.setAttribute(
             "data-open",
             updatedNode.attrs.open ? "true" : "false"
           );
+          if (titleEl.textContent !== updatedNode.attrs.title) {
+            titleEl.textContent = updatedNode.attrs.title || "Toggle";
+          }
           return true;
         },
       };
