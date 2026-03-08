@@ -296,7 +296,7 @@ export default function NoteEditor({
         </div>
       </div>
 
-      {/* Toolbar */}
+      {/* Toolbar Row 1 */}
       <div className="px-8 py-2 flex items-center gap-0.5 flex-wrap border-b border-border">
         {tbBtn("Bold", () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"), <Bold className="w-4 h-4" />)}
         {tbBtn("Italic", () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"), <Italic className="w-4 h-4" />)}
@@ -332,11 +332,6 @@ export default function NoteEditor({
         {tbBtn("Toggle Block", () => (editor.chain().focus() as any).setToggleBlock().run(), undefined, <ChevronsUpDown className="w-4 h-4" />)}
         {tbBtn("Divider", () => editor.chain().focus().setHorizontalRule().run(), undefined, <Minus className="w-4 h-4" />)}
 
-        <div className="w-px h-5 bg-border mx-1" />
-
-        {tbBtn("Undo", () => editor.chain().focus().undo().run(), undefined, <Undo className="w-4 h-4" />)}
-        {tbBtn("Redo", () => editor.chain().focus().redo().run(), undefined, <Redo className="w-4 h-4" />)}
-
         <div className="flex-1" />
 
         {tbBtn("Export Markdown", handleExportMarkdown, undefined, <Download className="w-4 h-4" />)}
@@ -345,6 +340,22 @@ export default function NoteEditor({
         {tbBtn(note.pinned ? "Unpin" : "Pin", () => onTogglePin(note.id), note.pinned, note.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />)}
         {tbBtn(note.locked ? "Unlock note" : "Lock note", () => onToggleLock(note.id), note.locked, note.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />)}
         {tbBtn("Delete", () => onDelete(note.id), undefined, <Trash2 className="w-4 h-4 text-destructive" />)}
+      </div>
+
+      {/* Toolbar Row 2 */}
+      <div className="px-8 py-1.5 flex items-center gap-0.5 border-b border-border">
+        {tbBtn("Undo", () => editor.chain().focus().undo().run(), undefined, <Undo className="w-4 h-4" />)}
+        {tbBtn("Redo", () => editor.chain().focus().redo().run(), undefined, <Redo className="w-4 h-4" />)}
+
+        <div className="w-px h-5 bg-border mx-1" />
+
+        {tbBtn(
+          spellCheck ? "Disable spell check" : "Enable spell check",
+          () => setSpellCheck(!spellCheck),
+          spellCheck,
+          <SpellCheck className="w-4 h-4" />
+        )}
+        <span className="text-xs text-muted-foreground ml-1">Spell check</span>
       </div>
 
       {/* Editor with Bubble Menu */}
