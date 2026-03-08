@@ -111,7 +111,7 @@ const Index = () => {
           allNotes={allNotes}
           folders={folders}
           activeNoteId={activeNoteId}
-          activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId}
+          activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId === "__all__" ? "__all__" : activeFolderId}
           searchQuery={searchQuery}
           allNotesCount={unfiledCount}
           showTrash={showTrash}

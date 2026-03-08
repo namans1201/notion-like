@@ -204,10 +204,10 @@ export function useNotes() {
   // Filtered notes based on current view
   const filteredNotes = activeNotes
     .filter(n => {
-      if (isHome) {
-        // Home shows all notes
+      if (isHome || activeFolderId === "__all__") {
+        // Show all notes
       } else if (activeFolderId === "__unfiled__") {
-        // Only notes without a folder
+        // Only notes without a folder (Uncategorized)
         if (n.folderId) return false;
       } else if (activeFolderId) {
         if (n.folderId !== activeFolderId) return false;

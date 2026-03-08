@@ -217,28 +217,20 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* All Notes — drop target to remove from folder */}
-        <div
-          className="px-4 group-data-[collapsible=icon]:px-2"
-          onDragOver={handleDragOver}
-          onDragEnter={() => setDragOverTarget("__allnotes__")}
-          onDragLeave={() => setDragOverTarget(null)}
-          onDrop={(e) => handleDrop(e, null)}
-        >
+        {/* All Notes — shows every note */}
+        <div className="px-4 group-data-[collapsible=icon]:px-2">
           <button
-            onClick={() => { onShowTrash(false); onSelectFolder(null); }}
+            onClick={() => { onShowTrash(false); onSelectFolder("__all__"); }}
             className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
-              dragOverTarget === "__allnotes__"
-                ? "bg-primary/10 ring-2 ring-primary/50"
-                : activeFolderId === null && !isHome && !showTrash
-                  ? "bg-muted text-foreground font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              activeFolderId === "__all__" && !isHome && !showTrash
+                ? "bg-muted text-foreground font-medium"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
           >
             <FileText className="w-4 h-4" />
             <span className="group-data-[collapsible=icon]:hidden">
               All Notes
-              <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
+              <span className="ml-1 text-xs text-muted-foreground">({allNotes.length})</span>
             </span>
           </button>
         </div>
@@ -256,6 +248,31 @@ export default function AppSidebar({
           </div>
           <SidebarGroupContent>
             <SidebarMenu>
+
+              {/* Uncategorized — fixed folder for unfiled notes */}
+              <SidebarMenuItem
+                onDragOver={handleDragOver}
+                onDragEnter={() => setDragOverTarget("__uncategorized__")}
+                onDragLeave={() => setDragOverTarget(null)}
+                onDrop={(e) => handleDrop(e, null)}
+              >
+                <SidebarMenuButton
+                  onClick={() => { onShowTrash(false); onSelectFolder(null); }}
+                  className={`group/folder transition-all ${
+                    dragOverTarget === "__uncategorized__"
+                      ? "bg-primary/10 ring-2 ring-primary/50"
+                      : activeFolderId === null && !isHome && !showTrash
+                        ? "bg-muted text-foreground font-medium"
+                        : ""
+                  }`}
+                >
+                  <div className="w-3 h-3 rounded-sm flex-shrink-0 bg-foreground" />
+                  <span className="flex-1 group-data-[collapsible=icon]:hidden">
+                    Uncategorized
+                    <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
+                  </span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
 
               {folders.map((folder) => (
                 <SidebarMenuItem
