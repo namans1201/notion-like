@@ -29,6 +29,7 @@ import { SlashCommands } from "./editor/SlashCommandMenu";
 import { Callout } from "./editor/CalloutExtension";
 import { ToggleBlock } from "./editor/ToggleExtension";
 import BubbleToolbar from "./editor/BubbleToolbar";
+import KeyboardShortcuts from "./editor/KeyboardShortcuts";
 import ColorPicker from "./editor/ColorPicker";
 import EmojiPicker from "./editor/EmojiPicker";
 
