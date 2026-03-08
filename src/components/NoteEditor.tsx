@@ -23,7 +23,7 @@ import {
   Heading1, Heading2, Heading3, Quote, Minus, Highlighter, Undo, Redo,
   Pin, PinOff, Trash2, Lock, Unlock, Link as LinkIcon, Image as ImageIcon,
   Table as TableIcon, Code2, Download, Copy, AlertCircle, Star, StarOff,
-  ChevronRight, X, Plus, ChevronsUpDown,
+  ChevronRight, X, Plus, ChevronsUpDown, SpellCheck,
 } from "lucide-react";
 import { SlashCommands } from "./editor/SlashCommandMenu";
 import { Callout } from "./editor/CalloutExtension";
