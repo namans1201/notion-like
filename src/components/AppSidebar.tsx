@@ -56,6 +56,7 @@ interface AppSidebarProps {
   onCreateFolder: (name: string) => void;
   onDeleteFolder: (id: string) => void;
   onRenameFolder: (id: string, name: string) => void;
+  onChangeFolderColor: (id: string, color: string) => void;
 }
 
 export default function AppSidebar({
