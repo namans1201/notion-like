@@ -34,7 +34,7 @@ function CodeBlockView({ node, updateAttributes, extension }: any) {
         ))}
       </select>
       <pre>
-        <NodeViewContent as="code" />
+        <NodeViewContent as={"code" as any} />
       </pre>
     </NodeViewWrapper>
   );
