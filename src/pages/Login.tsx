@@ -263,7 +263,7 @@ export default function Login() {
             const exitOffY = (dy / dist) * exitMagnitude;
             // Seeded rotation: each piece gets a consistent slight rotation
             const rotAngle = ((seededRandom(i * 53 + 7) - 0.5) * 30); // -15° to +15°
-            const exitStagger = dist * 0.03; // 20-40ms feel per ring
+            const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "done";
