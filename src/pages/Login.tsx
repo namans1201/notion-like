@@ -349,12 +349,12 @@ export default function Login() {
                 </defs>
                 <path
                   d={piecePath}
-                  fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                  fill={isSecret && isSplitting ? "hsl(0 0% 97%)" : isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
                   stroke="hsl(0 0% 75%)"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
-                  filter="url(#piece-shadow)"
-                  className="transition-colors duration-200"
+                  filter={shadowFilter}
+                  className="transition-all duration-300"
                 />
                 {isTextArea && (
                   <text
