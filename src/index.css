@@ -150,16 +150,19 @@
 
 /* Task list styles */
 .tiptap ul[data-type="taskList"] {
-  @apply list-none pl-0;
+  @apply list-none pl-0 space-y-0;
 }
 .tiptap ul[data-type="taskList"] li {
-  @apply flex items-start gap-2;
+  @apply flex items-start gap-1.5 mb-0;
 }
 .tiptap ul[data-type="taskList"] li label {
   @apply mt-0.5;
 }
 .tiptap ul[data-type="taskList"] li div {
   @apply flex-1;
+}
+.tiptap ul[data-type="taskList"] li div p {
+  @apply mb-0;
 }
 
 /* Placeholder */
