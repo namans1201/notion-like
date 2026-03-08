@@ -188,15 +188,7 @@ export default function AppSidebar({
                         onClick={() => onSelectFolder(folder.id)}
                         className={`group/folder ${activeFolderId === folder.id ? "bg-muted text-foreground font-medium" : ""}`}
                       >
-                        <div
-                          className="w-3 h-3 rounded-sm flex-shrink-0 cursor-pointer hover:ring-2 hover:ring-ring transition-all"
-                          style={{ backgroundColor: folder.color }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id);
-                          }}
-                          title="Change color"
-                        />
+                        <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
                         <span className="flex-1 group-data-[collapsible=icon]:hidden">{folder.name}</span>
                         <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
                           <button
