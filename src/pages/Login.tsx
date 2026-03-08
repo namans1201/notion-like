@@ -184,9 +184,9 @@ export default function Login() {
 
   const pieceW = 90;
   const pieceH = 90;
-  const pad = 40;
-  const svgW = cols * pieceW + pad * 2;
-  const svgH = rows * pieceH + pad * 2;
+  const pad = 0;
+  const svgW = cols * pieceW;
+  const svgH = rows * pieceH;
 
   const centerX = cols / 2;
   const centerY = rows / 2;
@@ -288,7 +288,7 @@ export default function Login() {
               tx = baseX + exitOffX;
               ty = baseY + exitOffY;
               rotation = rotAngle;
-              scale = 0.3;
+              scale = 1;
               transitionStyle = `transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 1s ease-out ${exitStagger + 0.2}s`;
               opacity = 0;
             }
