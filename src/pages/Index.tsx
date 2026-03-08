@@ -68,6 +68,7 @@ const Index = () => {
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+          </header>
 
           {/* Editor area */}
           <main className="flex-1 overflow-hidden">
