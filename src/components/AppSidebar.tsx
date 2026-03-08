@@ -73,11 +73,13 @@ export default function AppSidebar({
   onCreateFolder,
   onDeleteFolder,
   onRenameFolder,
+  onChangeFolderColor,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [colorPickerFolderId, setColorPickerFolderId] = useState<string | null>(null);
 
   const handleCreateFolder = () => {
     if (newFolderName.trim()) {
