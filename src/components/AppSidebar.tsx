@@ -22,9 +22,25 @@ import {
   X,
   StickyNote,
   Lock,
+  Palette,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState } from "react";
+
+const FOLDER_COLORS = [
+  "hsl(210 50% 75%)",
+  "hsl(140 35% 65%)",
+  "hsl(25 55% 60%)",
+  "hsl(350 50% 65%)",
+  "hsl(270 40% 70%)",
+  "hsl(45 60% 60%)",
+  "hsl(180 40% 60%)",
+  "hsl(330 45% 70%)",
+  "hsl(200 60% 55%)",
+  "hsl(100 35% 60%)",
+  "hsl(0 0% 55%)",
+  "hsl(15 70% 55%)",
+];
 
 interface AppSidebarProps {
   notes: Note[];
