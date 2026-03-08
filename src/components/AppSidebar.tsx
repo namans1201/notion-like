@@ -43,6 +43,7 @@ const FOLDER_COLORS = [
 
 interface AppSidebarProps {
   notes: Note[];
+  allNotes: Note[];
   folders: Folder[];
   activeNoteId: string | null;
   activeFolderId: string | null;
