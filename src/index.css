@@ -218,11 +218,88 @@
 }
 
 /* Code block styles */
-.tiptap pre {
-  @apply bg-muted rounded-lg p-4 my-4 overflow-x-auto;
+.code-block-wrapper pre {
+  @apply bg-muted rounded-lg p-4 pt-10 overflow-x-auto;
 }
-.tiptap pre code {
+.code-block-wrapper pre code {
   @apply bg-transparent p-0 text-sm font-mono;
+}
+.code-block-lang-select {
+  font-family: system-ui, sans-serif;
+}
+
+/* Syntax highlighting */
+.tiptap .hljs-comment,
+.tiptap .hljs-quote {
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+.tiptap .hljs-keyword,
+.tiptap .hljs-selector-tag,
+.tiptap .hljs-addition {
+  color: hsl(280 70% 55%);
+}
+.tiptap .hljs-string,
+.tiptap .hljs-meta .hljs-string,
+.tiptap .hljs-regexp,
+.tiptap .hljs-attr {
+  color: hsl(140 60% 40%);
+}
+.tiptap .hljs-number,
+.tiptap .hljs-literal,
+.tiptap .hljs-variable,
+.tiptap .hljs-template-variable,
+.tiptap .hljs-tag .hljs-attr {
+  color: hsl(30 80% 50%);
+}
+.tiptap .hljs-built_in,
+.tiptap .hljs-type,
+.tiptap .hljs-params {
+  color: hsl(200 70% 50%);
+}
+.tiptap .hljs-title,
+.tiptap .hljs-section,
+.tiptap .hljs-name {
+  color: hsl(350 70% 55%);
+}
+.tiptap .hljs-symbol,
+.tiptap .hljs-bullet {
+  color: hsl(200 50% 50%);
+}
+.tiptap .hljs-meta {
+  color: hsl(var(--muted-foreground));
+}
+.tiptap .hljs-deletion {
+  color: hsl(0 70% 55%);
+}
+
+.dark .tiptap .hljs-keyword,
+.dark .tiptap .hljs-selector-tag,
+.dark .tiptap .hljs-addition {
+  color: hsl(280 80% 70%);
+}
+.dark .tiptap .hljs-string,
+.dark .tiptap .hljs-meta .hljs-string,
+.dark .tiptap .hljs-regexp,
+.dark .tiptap .hljs-attr {
+  color: hsl(140 60% 60%);
+}
+.dark .tiptap .hljs-number,
+.dark .tiptap .hljs-literal,
+.dark .tiptap .hljs-variable,
+.dark .tiptap .hljs-template-variable,
+.dark .tiptap .hljs-tag .hljs-attr {
+  color: hsl(30 80% 65%);
+}
+.dark .tiptap .hljs-built_in,
+.dark .tiptap .hljs-type,
+.dark .tiptap .hljs-params {
+  color: hsl(200 80% 65%);
+}
+.dark .tiptap .hljs-title,
+.dark .tiptap .hljs-section,
+.dark .tiptap .hljs-name {
+  color: hsl(350 80% 70%);
 }
 
 /* Callout styles */
