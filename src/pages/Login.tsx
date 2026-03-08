@@ -225,6 +225,17 @@ export default function Login() {
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
             </filter>
           </defs>
+          {/* Map letters to pieces: "NoteCraft" on row 3, cols 2-10 */}
+          {(() => {
+            const letters = "NoteCraft";
+            const letterRow = 3;
+            const letterStartCol = 2;
+            const letterMap = new Map<number, string>();
+            for (let li = 0; li < letters.length; li++) {
+              letterMap.set(letterRow * cols + (letterStartCol + li), letters[li]);
+            }
+            return null; // just to set up the map in closure — we use it below
+          })()}
           {Array.from({ length: rows * cols }).map((_, i) => {
             const row = Math.floor(i / cols);
             const col = i % cols;
@@ -236,6 +247,13 @@ export default function Login() {
             const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
             const left = (connectors.vertical[row][col] * -1) as Edge;
 
+            // Letter mapping: "NoteCraft" on row 3, cols 2–10
+            const letterRow = 3;
+            const letterStartCol = 2;
+            const letters = "NoteCraft";
+            const letterIndex = row === letterRow ? col - letterStartCol : -1;
+            const letter = letterIndex >= 0 && letterIndex < letters.length ? letters[letterIndex] : null;
+
             // Distance from center for both animations
             const dx = col - centerX;
             const dy = row - centerY;
@@ -244,7 +262,7 @@ export default function Login() {
             const baseX = pad + col * pieceW;
             const baseY = pad + row * pieceH;
 
-            // Entrance: pieces start scattered far away, assemble to base position
+            // Entrance
             const entranceMagnitude = 900;
             const entranceX = (dx / dist) * entranceMagnitude;
             const entranceY = (dy / dist) * entranceMagnitude;
@@ -280,6 +298,9 @@ export default function Login() {
               opacity = phase === "done" ? 0 : 1;
             }
 
+            const clipId = `clip-${row}-${col}`;
+            const piecePath = puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left });
+
             return (
               <g
                 key={i}
@@ -293,8 +314,15 @@ export default function Login() {
                 onMouseLeave={() => setHoveredPiece(null)}
                 onClick={() => handlePieceClick(i)}
               >
+                {letter && (
+                  <defs>
+                    <clipPath id={clipId}>
+                      <path d={piecePath} />
+                    </clipPath>
+                  </defs>
+                )}
                 <path
-                  d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
+                  d={piecePath}
                   fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
                   stroke="hsl(0 0% 75%)"
                   strokeWidth="2.5"
@@ -302,30 +330,29 @@ export default function Login() {
                   filter="url(#piece-shadow)"
                   className="transition-colors duration-200"
                 />
+                {letter && (
+                  <text
+                    x={pieceW / 2}
+                    y={pieceH / 2}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    clipPath={`url(#${clipId})`}
+                    style={{
+                      fontFamily: "Georgia, 'Times New Roman', serif",
+                      fontWeight: 700,
+                      fontSize: "48px",
+                      fill: "hsl(0 0% 25%)",
+                      pointerEvents: "none",
+                      userSelect: "none",
+                    }}
+                  >
+                    {letter}
+                  </text>
+                )}
               </g>
             );
           })}
         </svg>
-      </div>
-
-      <div
-        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all ease-out ${
-          phase === "assembling" ? "opacity-0 duration-[2s] delay-[2s]" : 
-          phase === "idle" ? "opacity-100 duration-500" :
-          "opacity-0 scale-110 duration-500"
-        }`}
-        style={{
-          opacity: phase === "assembling" && assembled ? 1 : phase === "idle" ? 1 : 0,
-          transition: phase === "assembling" ? "opacity 1.5s ease 2.2s" : "all 0.5s ease-out",
-          transform: phase !== "idle" && phase !== "assembling" ? "scale(1.1)" : "scale(1)",
-        }}
-      >
-        <h2
-          className="font-serif font-bold text-foreground"
-          style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}
-        >
-          NoteCraft
-        </h2>
       </div>
     </div>
   );
