@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const SECRET_PIECE = 38;
@@ -181,11 +181,16 @@ export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
   const [clickedSecret, setClickedSecret] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const cols = 12;
   const rows = 7;
 
   const connectors = useMemo(() => buildConnectors(rows, cols), [rows, cols]);
+
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
 
   const pieceW = 90;
   const pieceH = 90;
@@ -234,8 +239,10 @@ export default function Login() {
               transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
               className="cursor-pointer"
               style={{
-                opacity: 0,
-                animation: `fade-in 0.5s ease-out ${delay}ms forwards`,
+                opacity: isLoaded ? 1 : 0,
+                transform: isLoaded ? "translateY(0)" : "translateY(8px)",
+                transition: "opacity 450ms ease-out, transform 450ms ease-out",
+                transitionDelay: `${delay}ms`,
               }}
               onMouseEnter={() => setHoveredPiece(i)}
               onMouseLeave={() => setHoveredPiece(null)}
