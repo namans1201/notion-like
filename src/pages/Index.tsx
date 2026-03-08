@@ -4,8 +4,6 @@ import NoteEditor from "@/components/NoteEditor";
 import { useNotes } from "@/hooks/useNotes";
 import { StickyNote, FileText, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText } from "lucide-react";
 
 const Index = () => {
   const {
