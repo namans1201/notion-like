@@ -3,71 +3,71 @@ import { useNavigate } from "react-router-dom";
 
 const SECRET_PIECE = 23;
 
-// Squared puzzle piece path with angular tabs (no curves)
+// Classic jigsaw puzzle piece with rounded tabs/blanks
 function puzzlePath(row: number, col: number, cols: number, rows: number, w: number, h: number) {
-  const tabW = w * 0.18;
-  const tabH = h * 0.18;
-
-  const seed = (row * cols + col) * 7 + 13;
-  const rightOut = seed % 2 === 0;
-  const bottomOut = (seed + 1) % 2 === 0;
-
-  const leftSeed = (row * cols + (col - 1)) * 7 + 13;
-  const leftOut = leftSeed % 2 !== 0;
-
-  const topSeed = ((row - 1) * cols + col) * 7 + 13;
-  const topOut = (topSeed + 1) % 2 !== 0;
+  const tabSize = w * 0.12;
+  const neck = w * 0.06;
 
   const hasTop = row > 0;
   const hasRight = col < cols - 1;
   const hasBottom = row < rows - 1;
   const hasLeft = col > 0;
 
-  let d = "M 0 0";
+  // Deterministic tab direction
+  const seed = row * 1000 + col;
+  const topOut = ((seed * 3 + 7) % 2) === 0;
+  const rightOut = ((seed * 5 + 11) % 2) === 0;
+  const bottomOut = (((seed + 1) * 3 + 7) % 2) === 0;
+  const leftOut = (((row * 1000 + col - 1) * 5 + 11) % 2) !== 0;
+
+  const mx = w / 2;
+  const my = h / 2;
+
+  let d = `M 0 0`;
 
   // Top edge
   if (hasTop) {
-    const mid = w / 2;
     const dir = topOut ? -1 : 1;
-    d += ` L ${mid - tabW} 0`;
-    d += ` L ${mid - tabW} ${dir * tabH}`;
-    d += ` L ${mid + tabW} ${dir * tabH}`;
-    d += ` L ${mid + tabW} 0`;
+    d += ` L ${mx - neck * 1.8} 0`;
+    d += ` C ${mx - neck * 1.2} 0, ${mx - neck * 1.5} ${dir * tabSize * 0.3}, ${mx - neck} ${dir * tabSize * 0.5}`;
+    d += ` C ${mx - neck * 0.3} ${dir * tabSize * 0.9}, ${mx - tabSize} ${dir * tabSize * 1.4}, ${mx} ${dir * tabSize * 1.4}`;
+    d += ` C ${mx + tabSize} ${dir * tabSize * 1.4}, ${mx + neck * 0.3} ${dir * tabSize * 0.9}, ${mx + neck} ${dir * tabSize * 0.5}`;
+    d += ` C ${mx + neck * 1.5} ${dir * tabSize * 0.3}, ${mx + neck * 1.2} 0, ${mx + neck * 1.8} 0`;
   }
   d += ` L ${w} 0`;
 
   // Right edge
   if (hasRight) {
-    const mid = h / 2;
     const dir = rightOut ? 1 : -1;
-    d += ` L ${w} ${mid - tabW}`;
-    d += ` L ${w + dir * tabH} ${mid - tabW}`;
-    d += ` L ${w + dir * tabH} ${mid + tabW}`;
-    d += ` L ${w} ${mid + tabW}`;
+    d += ` L ${w} ${my - neck * 1.8}`;
+    d += ` C ${w} ${my - neck * 1.2}, ${w + dir * tabSize * 0.3} ${my - neck * 1.5}, ${w + dir * tabSize * 0.5} ${my - neck}`;
+    d += ` C ${w + dir * tabSize * 0.9} ${my - neck * 0.3}, ${w + dir * tabSize * 1.4} ${my - tabSize}, ${w + dir * tabSize * 1.4} ${my}`;
+    d += ` C ${w + dir * tabSize * 1.4} ${my + tabSize}, ${w + dir * tabSize * 0.9} ${my + neck * 0.3}, ${w + dir * tabSize * 0.5} ${my + neck}`;
+    d += ` C ${w + dir * tabSize * 0.3} ${my + neck * 1.5}, ${w} ${my + neck * 1.2}, ${w} ${my + neck * 1.8}`;
   }
   d += ` L ${w} ${h}`;
 
-  // Bottom edge
+  // Bottom edge (right to left)
   if (hasBottom) {
-    const mid = w / 2;
     const dir = bottomOut ? 1 : -1;
-    d += ` L ${mid + tabW} ${h}`;
-    d += ` L ${mid + tabW} ${h + dir * tabH}`;
-    d += ` L ${mid - tabW} ${h + dir * tabH}`;
-    d += ` L ${mid - tabW} ${h}`;
+    d += ` L ${mx + neck * 1.8} ${h}`;
+    d += ` C ${mx + neck * 1.2} ${h}, ${mx + neck * 1.5} ${h + dir * tabSize * 0.3}, ${mx + neck} ${h + dir * tabSize * 0.5}`;
+    d += ` C ${mx + neck * 0.3} ${h + dir * tabSize * 0.9}, ${mx + tabSize} ${h + dir * tabSize * 1.4}, ${mx} ${h + dir * tabSize * 1.4}`;
+    d += ` C ${mx - tabSize} ${h + dir * tabSize * 1.4}, ${mx - neck * 0.3} ${h + dir * tabSize * 0.9}, ${mx - neck} ${h + dir * tabSize * 0.5}`;
+    d += ` C ${mx - neck * 1.5} ${h + dir * tabSize * 0.3}, ${mx - neck * 1.2} ${h}, ${mx - neck * 1.8} ${h}`;
   }
   d += ` L 0 ${h}`;
 
-  // Left edge
+  // Left edge (bottom to top)
   if (hasLeft) {
-    const mid = h / 2;
     const dir = leftOut ? -1 : 1;
-    d += ` L 0 ${mid + tabW}`;
-    d += ` L ${dir * tabH} ${mid + tabW}`;
-    d += ` L ${dir * tabH} ${mid - tabW}`;
-    d += ` L 0 ${mid - tabW}`;
+    d += ` L 0 ${my + neck * 1.8}`;
+    d += ` C 0 ${my + neck * 1.2}, ${dir * tabSize * 0.3} ${my + neck * 1.5}, ${dir * tabSize * 0.5} ${my + neck}`;
+    d += ` C ${dir * tabSize * 0.9} ${my + neck * 0.3}, ${dir * tabSize * 1.4} ${my + tabSize}, ${dir * tabSize * 1.4} ${my}`;
+    d += ` C ${dir * tabSize * 1.4} ${my - tabSize}, ${dir * tabSize * 0.9} ${my - neck * 0.3}, ${dir * tabSize * 0.5} ${my - neck}`;
+    d += ` C ${dir * tabSize * 0.3} ${my - neck * 1.5}, 0 ${my - neck * 1.2}, 0 ${my - neck * 1.8}`;
   }
-  d += " L 0 0 Z";
+  d += ` L 0 0 Z`;
 
   return d;
 }
@@ -90,10 +90,9 @@ export default function Login() {
     }
   };
 
-  // Piece size in SVG units
   const pw = 100;
   const ph = 100;
-  const pad = pw * 0.25;
+  const pad = pw * 0.3;
   const svgW = cols * pw + pad * 2;
   const svgH = rows * ph + pad * 2;
 
@@ -116,7 +115,7 @@ export default function Login() {
           const isHovered = hoveredPiece === i;
           const isLight = (row + col) % 2 === 0;
 
-          const baseFill = isLight ? 12 : 7;
+          const baseFill = isLight ? 13 : 7;
           const hoverFill = isLight ? 20 : 15;
 
           return (
@@ -135,16 +134,16 @@ export default function Login() {
                     ? "hsl(0,0%,22%)"
                     : `hsl(0,0%,${isHovered ? hoverFill : baseFill}%)`
                 }
-                stroke="hsl(0,0%,18%)"
-                strokeWidth="0.8"
-                strokeLinejoin="miter"
+                stroke="hsl(0,0%,20%)"
+                strokeWidth="0.6"
+                strokeLinejoin="round"
                 className="transition-colors duration-300"
               />
               {/* Secret keyhole hint */}
               {isSecret && isHovered && (
-                <g opacity="0.2">
-                  <rect x={pw / 2 - 5} y={ph / 2 - 10} width="10" height="10" fill="none" stroke="white" strokeWidth="1.2" />
-                  <rect x={pw / 2 - 2} y={ph / 2} width="4" height="8" fill="white" />
+                <g opacity="0.18">
+                  <circle cx={pw / 2} cy={ph / 2 - 5} r="5" fill="none" stroke="white" strokeWidth="1" />
+                  <rect x={pw / 2 - 1.5} y={ph / 2} width="3" height="8" rx="1" fill="white" />
                 </g>
               )}
             </g>
