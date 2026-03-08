@@ -51,7 +51,6 @@ export default function BubbleToolbar({ editor }: BubbleToolbarProps) {
   return (
     <BubbleMenu
       editor={editor}
-      tippyOptions={{ duration: 150 }}
       className="flex items-center gap-0.5 rounded-lg border border-border bg-popover p-1 shadow-lg"
     >
       <Btn title="Bold" onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")}>
