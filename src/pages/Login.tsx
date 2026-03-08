@@ -200,7 +200,7 @@ export default function Login() {
       setPhase("done");
       localStorage.setItem("notecraft-auth", "true");
       navigate("/");
-    }, 900);
+    }, 2200);
   }, [phase, navigate]);
 
   return (
