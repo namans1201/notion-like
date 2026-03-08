@@ -66,6 +66,7 @@ interface AppSidebarProps {
 
 export default function AppSidebar({
   notes,
+  allNotes,
   folders,
   activeNoteId,
   activeFolderId,
