@@ -155,7 +155,7 @@ const Index = () => {
             </button>
           </header>
 
-          <main className="flex-1 overflow-hidden">
+          <main className="flex-1 overflow-hidden relative">
             {showTrash ? (
               <TrashView
                 trashedNotes={trashedNotes}
