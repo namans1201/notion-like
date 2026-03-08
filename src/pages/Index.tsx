@@ -4,7 +4,7 @@ import NoteEditor from "@/components/NoteEditor";
 import TrashView from "@/components/TrashView";
 import HomeView from "@/components/HomeView";
 import { useNotes } from "@/hooks/useNotes";
-import { FileText, Moon, Sun, Lock, Settings } from "lucide-react";
+import { FileText, Moon, Sun, Lock, Settings, Plus } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { PasscodeSettings, PasscodePrompt } from "@/components/PasscodeDialog";
@@ -97,7 +97,7 @@ const Index = () => {
     : isHome
       ? "Home"
       : activeFolderId === "__unfiled__"
-        ? "Unfiled Notes"
+        ? "All Notes"
         : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
 
   return (
@@ -105,6 +105,7 @@ const Index = () => {
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar
           notes={notes}
+          allNotes={allNotes}
           folders={folders}
           activeNoteId={activeNoteId}
           activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId}
@@ -155,7 +156,7 @@ const Index = () => {
             </button>
           </header>
 
-          <main className="flex-1 overflow-hidden">
+          <main className="flex-1 overflow-hidden relative">
             {showTrash ? (
               <TrashView
                 trashedNotes={trashedNotes}
@@ -202,6 +203,17 @@ const Index = () => {
                   New Note
                 </button>
               </div>
+            )}
+
+            {/* Floating create note button */}
+            {!showTrash && (
+              <button
+                onClick={() => createNote()}
+                className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90 transition-colors flex items-center justify-center z-10"
+                title="New Note"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
             )}
           </main>
         </div>

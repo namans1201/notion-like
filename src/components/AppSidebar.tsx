@@ -43,6 +43,7 @@ const FOLDER_COLORS = [
 
 interface AppSidebarProps {
   notes: Note[];
+  allNotes: Note[];
   folders: Folder[];
   activeNoteId: string | null;
   activeFolderId: string | null;
@@ -65,6 +66,7 @@ interface AppSidebarProps {
 
 export default function AppSidebar({
   notes,
+  allNotes,
   folders,
   activeNoteId,
   activeFolderId,
@@ -205,7 +207,7 @@ export default function AppSidebar({
           >
             <FileText className="w-4 h-4" />
             <span className="group-data-[collapsible=icon]:hidden">
-              Unfiled Notes
+              All Notes
               <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
             </span>
           </button>
@@ -250,7 +252,10 @@ export default function AppSidebar({
                         className={`group/folder ${activeFolderId === folder.id && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
                       >
                         <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
-                        <span className="flex-1 group-data-[collapsible=icon]:hidden">{folder.name}</span>
+                        <span className="flex-1 group-data-[collapsible=icon]:hidden">
+                          {folder.name}
+                          <span className="ml-1 text-xs text-muted-foreground">({allNotes.filter(n => n.folderId === folder.id).length})</span>
+                        </span>
                         <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
                           <button
                             onClick={(e) => {
