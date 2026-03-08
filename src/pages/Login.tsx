@@ -265,18 +265,18 @@ export default function Login() {
             const entranceY = (dy / dist) * entranceMagnitude;
             const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
 
-            // Fall: pieces drop straight down with slight random horizontal drift
-            const fallDistance = svgH + 200; // fall below viewport
-            const fallDriftX = (seededRandom(i * 41 + 3) - 0.5) * 120; // slight sideways drift
-            const fallRotation = (seededRandom(i * 53 + 7) - 0.5) * 40; // -20° to +20°
-            // Stagger: pieces closer to the secret piece fall first (ripple effect)
+            // Fall: pieces drop with drift and tumble
+            const fallDistance = svgH + 300;
+            const fallDriftX = (seededRandom(i * 41 + 3) - 0.5) * 180;
+            const fallRotation = (seededRandom(i * 53 + 7) - 0.5) * 60; // -30° to +30°
+            // Ripple stagger from secret piece outward
             const secretBaseX = pad + SECRET_COL * pieceW + pieceW / 2;
             const secretBaseY = pad + SECRET_ROW * pieceH + pieceH / 2;
             const pieceMidX = baseX + pieceW / 2;
             const pieceMidY = baseY + pieceH / 2;
             const distToSecret = Math.sqrt((pieceMidX - secretBaseX) ** 2 + (pieceMidY - secretBaseY) ** 2);
             const maxDist = Math.sqrt(svgW * svgW + svgH * svgH);
-            const fallDelay = (distToSecret / maxDist) * 0.5; // 0 – 0.5s stagger
+            const fallDelay = (distToSecret / maxDist) * 0.35; // tighter ripple
 
             const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret" || phase === "done";
@@ -299,8 +299,7 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting && isSecret) {
-              // Secret piece stays put, shadow grows, then zooms to center
-              const cx = pieceW / 2; // piece local center
+              const cx = pieceW / 2;
 
               if (phase === "splitPieces") {
                 tx = baseX;
@@ -309,34 +308,31 @@ export default function Login() {
                 transitionStyle = "none";
                 opacity = 1;
               } else if (phase === "focusSecret") {
-                const s = 1.05;
+                const s = 1.08;
                 shadowFilter = "url(#piece-shadow-big)";
-                // Keep piece center at same spot: baseX + cx = tx + cx * s
                 tx = baseX + cx - cx * s;
                 ty = baseY + cx - cx * s;
                 scale = s;
-                transitionStyle = `transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)`;
+                transitionStyle = `transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)`;
                 opacity = 1;
               } else if (phase === "zoomSecret") {
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
                 const s = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
                 shadowFilter = "url(#piece-shadow-big)";
-                // Piece center (cx, cx) in local coords maps to (tx + cx*s, ty + cx*s)
-                // We want that at SVG center
                 tx = svgCenterX - cx * s;
                 ty = svgCenterY - cx * s;
                 scale = s;
-                transitionStyle = `transform 0.9s cubic-bezier(0.25, 0, 0.2, 1)`;
+                transitionStyle = `transform 1.2s cubic-bezier(0.16, 1, 0.3, 1)`;
                 opacity = 1;
               }
             } else if (isSplitting) {
-              // Other pieces: fall down with gravity-like easing
               tx = baseX + fallDriftX;
               ty = baseY + fallDistance;
               rotation = fallRotation;
               scale = 1;
-              transitionStyle = `transform 0.9s cubic-bezier(0.55, 0, 1, 0.45) ${fallDelay}s, opacity 0.6s ease-out ${fallDelay + 0.4}s`;
+              // Gravity-like acceleration with staggered fade
+              transitionStyle = `transform 1.1s cubic-bezier(0.4, 0, 1, 0.4) ${fallDelay}s, opacity 0.8s ease-out ${fallDelay + 0.5}s`;
               opacity = 0;
             }
 
