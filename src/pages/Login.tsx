@@ -159,15 +159,24 @@ function puzzlePiecePath(
   return parts.join(" ");
 }
 
-// Secret piece at row 3, col 3 — overlaps the "N" in NoteCraft
-const SECRET_ROW = 3;
-const SECRET_COL = 3;
+// Secret piece — upper right diagonal from center (row 2, col 8)
+const SECRET_ROW = 2;
+const SECRET_COL = 8;
 const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"idle" | "fadeTitle" | "splitPieces" | "done">("idle");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "done">("assembling");
+  const [assembled, setAssembled] = useState(false);
+
+  // Entrance: pieces fly in and assemble
+  useState(() => {
+    // Small delay to ensure initial scattered state renders first
+    const t1 = setTimeout(() => setAssembled(true), 100);
+    const t2 = setTimeout(() => setPhase("idle"), 3200);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  });
 
   const cols = 12;
   const rows = 7;
@@ -184,7 +193,7 @@ export default function Login() {
   const centerY = rows / 2;
 
   const handlePieceClick = useCallback((index: number) => {
-    if (index !== SECRET_PIECE || phase !== "idle") return;
+    if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
     // Phase 1: fade the title
     setPhase("fadeTitle");
