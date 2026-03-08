@@ -93,6 +93,7 @@ const Index = () => {
           onCreateFolder={createFolder}
           onDeleteFolder={deleteFolder}
           onRenameFolder={renameFolder}
+          onChangeFolderColor={changeFolderColor}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
