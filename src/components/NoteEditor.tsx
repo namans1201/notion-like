@@ -158,20 +158,21 @@ export default function NoteEditor({
     }
   }, [newTag, note.id, onAddTag]);
 
-  const ToolbarButton = useCallback(
-    ({ onClick, active, children, title }: { onClick: () => void; active?: boolean; children: React.ReactNode; title: string }) => (
-      <button
-        type="button"
-        onClick={onClick}
-        title={title}
-        className={`p-1.5 rounded-md transition-colors ${
-          active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
-        }`}
-      >
-        {children}
-      </button>
-    ),
-    []
+  const ToolbarButton = ({
+    onClick, active, children, title,
+  }: {
+    onClick: () => void; active?: boolean; children: React.ReactNode; title: string;
+  }) => (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`p-1.5 rounded-md transition-colors ${
+        active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
   );
 
   if (!editor) return null;
