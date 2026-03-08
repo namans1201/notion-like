@@ -1,6 +1,6 @@
 import { FileText, FolderOpen, Plus } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
-import appIcon from "@/assets/app-icon.png";
+const appIcon = "/app-icon.png";
 
 interface HomeViewProps {
   folders: Folder[];
