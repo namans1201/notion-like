@@ -185,9 +185,9 @@ export function useNotes() {
   }, []);
 
   const selectFolder = useCallback((id: string | null) => {
-    // null means "unfiled notes"
     setIsHome(false);
-    setActiveFolderId(id ?? "__unfiled__");
+    // null = uncategorized, "__all__" = all notes, else folder id
+    setActiveFolderId(id === "__all__" ? "__all__" : (id ?? "__unfiled__"));
     setShowTrash(false);
     setActiveNoteId(null);
   }, []);
