@@ -240,31 +240,57 @@ export default function Login() {
             const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
             const left = (connectors.vertical[row][col] * -1) as Edge;
 
-            // Calculate explosion offset for split phase
+            // Distance from center for both animations
             const dx = col - centerX;
             const dy = row - centerY;
             const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const magnitude = 800;
-            const offsetX = (dx / dist) * magnitude;
-            const offsetY = (dy / dist) * magnitude;
-            const delay = dist * 0.04;
 
             const baseX = pad + col * pieceW;
             const baseY = pad + row * pieceH;
 
+            // Entrance: pieces start scattered far away, assemble to base position
+            const entranceMagnitude = 900;
+            const entranceX = (dx / dist) * entranceMagnitude;
+            const entranceY = (dy / dist) * entranceMagnitude;
+            const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
+
+            // Exit explosion
+            const exitMagnitude = 800;
+            const exitX = (dx / dist) * exitMagnitude;
+            const exitY = (dy / dist) * exitMagnitude;
+            const exitDelay = dist * 0.04;
+
+            const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "done";
-            const tx = isSplitting ? baseX + offsetX : baseX;
-            const ty = isSplitting ? baseY + offsetY : baseY;
+
+            let tx = baseX;
+            let ty = baseY;
+            let transitionStyle = "none";
+            let opacity = 1;
+
+            if (isAssembling && !assembled) {
+              tx = baseX + entranceX;
+              ty = baseY + entranceY;
+              opacity = 0;
+            } else if (isAssembling && assembled) {
+              tx = baseX;
+              ty = baseY;
+              transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
+              opacity = 1;
+            } else if (isSplitting) {
+              tx = baseX + exitX;
+              ty = baseY + exitY;
+              transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${exitDelay}s, opacity 0.6s ease ${exitDelay + 0.3}s`;
+              opacity = phase === "done" ? 0 : 1;
+            }
 
             return (
               <g
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px)`,
-                  transition: isSplitting
-                    ? `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${delay}s, opacity 0.6s ease ${delay + 0.3}s`
-                    : "none",
-                  opacity: phase === "done" ? 0 : 1,
+                  transition: transitionStyle,
+                  opacity,
                 }}
                 className={isSecret ? "cursor-pointer" : "cursor-default"}
                 onMouseEnter={() => setHoveredPiece(i)}
