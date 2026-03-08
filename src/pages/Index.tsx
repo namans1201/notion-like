@@ -4,7 +4,7 @@ import NoteEditor from "@/components/NoteEditor";
 import TrashView from "@/components/TrashView";
 import HomeView from "@/components/HomeView";
 import { useNotes } from "@/hooks/useNotes";
-import { FileText, Moon, Sun, Lock, Settings, Plus } from "lucide-react";
+import { FileText, Moon, Sun, Lock, Wrench, Plus } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { PasscodeSettings, PasscodePrompt } from "@/components/PasscodeDialog";
