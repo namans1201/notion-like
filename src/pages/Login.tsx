@@ -1,7 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-
-const SECRET_PIECE = 38;
 
 type Edge = -1 | 0 | 1;
 
@@ -30,10 +28,6 @@ function buildConnectors(rows: number, cols: number) {
   return { horizontal, vertical };
 }
 
-/**
- * Classic jigsaw tab along the TOP edge, going left→right.
- * dir = -1 means tab protrudes upward (negative Y), +1 means downward.
- */
 function jigsawTab(
   length: number,
   depth: number,
@@ -42,16 +36,14 @@ function jigsawTab(
   startY: number,
   horizontal: boolean
 ): string {
-  // Positions along the edge as fractions
   const neckStart = 0.34;
   const neckEnd = 0.66;
-  const neckWidth = 0.08; // how much the neck pinches
-  const bulbWidth = 0.20; // how wide the bulb extends beyond neck
+  const neckWidth = 0.08;
+  const bulbWidth = 0.20;
   const bulbDepth = depth;
   const neckDepth = bulbDepth * 0.38;
 
   if (horizontal) {
-    // Edge runs along X axis
     const ns = startX + length * neckStart;
     const ne = startX + length * neckEnd;
     const mid = startX + length * 0.5;
@@ -63,17 +55,12 @@ function jigsawTab(
 
     return [
       `L ${ns} ${y}`,
-      // Neck entry - pinch inward slightly then go to neck depth
       `C ${ns} ${y}, ${ns + nw} ${y}, ${ns + nw} ${y + nd}`,
-      // Neck to bulb left - flare out
       `C ${ns + nw} ${y + nd * 1.4}, ${mid - bw} ${y + bd}, ${mid} ${y + bd}`,
-      // Bulb right side - mirror
       `C ${mid + bw} ${y + bd}, ${ne - nw} ${y + nd * 1.4}, ${ne - nw} ${y + nd}`,
-      // Neck exit back to edge
       `C ${ne - nw} ${y}, ${ne} ${y}, ${ne} ${y}`,
     ].join(" ");
   } else {
-    // Edge runs along Y axis
     const ns = startY + length * neckStart;
     const ne = startY + length * neckEnd;
     const mid = startY + length * 0.5;
@@ -102,7 +89,6 @@ function puzzlePiecePath(
   const depthY = h * 0.22;
   const parts: string[] = [`M 0 0`];
 
-  // Top edge (left to right)
   if (edges.top === 0) {
     parts.push(`L ${w} 0`);
   } else {
@@ -110,7 +96,6 @@ function puzzlePiecePath(
     parts.push(`L ${w} 0`);
   }
 
-  // Right edge (top to bottom)
   if (edges.right === 0) {
     parts.push(`L ${w} ${h}`);
   } else {
@@ -118,11 +103,9 @@ function puzzlePiecePath(
     parts.push(`L ${w} ${h}`);
   }
 
-  // Bottom edge (right to left)
   if (edges.bottom === 0) {
     parts.push(`L 0 ${h}`);
   } else {
-    // We draw right-to-left, so flip the direction
     const dir = edges.bottom;
     const neckStart = 0.34;
     const neckEnd = 0.66;
@@ -146,7 +129,6 @@ function puzzlePiecePath(
     parts.push(`L 0 ${h}`);
   }
 
-  // Left edge (bottom to top)
   if (edges.left === 0) {
     parts.push(`L 0 0`);
   } else {
@@ -177,10 +159,15 @@ function puzzlePiecePath(
   return parts.join(" ");
 }
 
+// Secret piece at row 3, col 3 — overlaps the "N" in NoteCraft
+const SECRET_ROW = 3;
+const SECRET_COL = 3;
+const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
+
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [clickedSecret, setClickedSecret] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "fadeTitle" | "splitPieces" | "done">("idle");
 
   const cols = 12;
   const rows = 7;
@@ -193,77 +180,114 @@ export default function Login() {
   const svgW = cols * pieceW + pad * 2;
   const svgH = rows * pieceH + pad * 2;
 
-  const handlePieceClick = (index: number) => {
-    if (index !== SECRET_PIECE) return;
-    setClickedSecret(true);
+  const centerX = cols / 2;
+  const centerY = rows / 2;
+
+  const handlePieceClick = useCallback((index: number) => {
+    if (index !== SECRET_PIECE || phase !== "idle") return;
+
+    // Phase 1: fade the title
+    setPhase("fadeTitle");
+
+    // Phase 2: split pieces outward
+    setTimeout(() => setPhase("splitPieces"), 500);
+
+    // Phase 3: navigate after pieces fly out
     setTimeout(() => {
+      setPhase("done");
       localStorage.setItem("notecraft-auth", "true");
       navigate("/");
-    }, 700);
-  };
+    }, 1800);
+  }, [phase, navigate]);
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
-
-      <svg
-        viewBox={`0 0 ${svgW} ${svgH}`}
-        preserveAspectRatio="xMidYMid slice"
-        className={`absolute inset-0 w-full h-full transition-all duration-700 ${clickedSecret ? "opacity-0 scale-105" : "opacity-100"}`}
+    <div className="h-screen w-screen relative overflow-hidden bg-secondary">
+      <div
+        className="absolute inset-0"
+        style={{
+          transition: phase === "done" ? "opacity 0.4s ease" : "none",
+          opacity: phase === "done" ? 0 : 1,
+        }}
       >
-        <defs>
-          <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
-          </filter>
-        </defs>
-        {Array.from({ length: rows * cols }).map((_, i) => {
-          const row = Math.floor(i / cols);
-          const col = i % cols;
-          const isSecret = i === SECRET_PIECE;
-          const isHovered = hoveredPiece === i;
+        <svg
+          viewBox={`0 0 ${svgW} ${svgH}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 w-full h-full"
+          style={{ overflow: "visible" }}
+        >
+          <defs>
+            <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
+            </filter>
+          </defs>
+          {Array.from({ length: rows * cols }).map((_, i) => {
+            const row = Math.floor(i / cols);
+            const col = i % cols;
+            const isSecret = i === SECRET_PIECE;
+            const isHovered = hoveredPiece === i;
 
-          const top = connectors.horizontal[row][col];
-          const right = connectors.vertical[row][col + 1];
-          const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
-          const left = (connectors.vertical[row][col] * -1) as Edge;
+            const top = connectors.horizontal[row][col];
+            const right = connectors.vertical[row][col + 1];
+            const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
+            const left = (connectors.vertical[row][col] * -1) as Edge;
 
-          return (
-            <g
-              key={i}
-              transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
-              className="cursor-pointer"
-              onMouseEnter={() => setHoveredPiece(i)}
-              onMouseLeave={() => setHoveredPiece(null)}
-              onClick={() => handlePieceClick(i)}
-            >
-              <path
-                d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
-                stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-                filter="url(#piece-shadow)"
-                className="transition-all duration-200"
-              />
+            // Calculate explosion offset for split phase
+            const dx = col - centerX;
+            const dy = row - centerY;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const magnitude = 800;
+            const offsetX = (dx / dist) * magnitude;
+            const offsetY = (dy / dist) * magnitude;
+            const delay = dist * 0.04;
 
-              {isSecret && isHovered && (
-                <g opacity="0.25">
-                  <circle cx={pieceW / 2} cy={pieceH / 2 - 6} r="5.5" fill="none" stroke="hsl(0 0% 25%)" strokeWidth="1.2" />
-                  <rect x={pieceW / 2 - 1.8} y={pieceH / 2} width="3.6" height="9" rx="1" fill="hsl(0 0% 25%)" />
-                </g>
-              )}
-            </g>
-          );
-        })}
-      </svg>
+            const baseX = pad + col * pieceW;
+            const baseY = pad + row * pieceH;
 
-      <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-700 ${clickedSecret ? "opacity-0 scale-110" : "opacity-100"}`}>
-        <h1
-          className="text-[clamp(2.5rem,8vw,6rem)] tracking-wide text-[hsl(0_0%_15%)]"
-          style={{ fontFamily: '"Google Sans", "Product Sans", system-ui, sans-serif', fontWeight: 500 }}
+            const isSplitting = phase === "splitPieces" || phase === "done";
+            const tx = isSplitting ? baseX + offsetX : baseX;
+            const ty = isSplitting ? baseY + offsetY : baseY;
+
+            return (
+              <g
+                key={i}
+                style={{
+                  transform: `translate(${tx}px, ${ty}px)`,
+                  transition: isSplitting
+                    ? `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${delay}s, opacity 0.6s ease ${delay + 0.3}s`
+                    : "none",
+                  opacity: phase === "done" ? 0 : 1,
+                }}
+                className={isSecret ? "cursor-pointer" : "cursor-default"}
+                onMouseEnter={() => setHoveredPiece(i)}
+                onMouseLeave={() => setHoveredPiece(null)}
+                onClick={() => handlePieceClick(i)}
+              >
+                <path
+                  d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
+                  fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                  stroke="hsl(0 0% 75%)"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  filter="url(#piece-shadow)"
+                  className="transition-colors duration-200"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div
+        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-500 ease-out ${
+          phase !== "idle" ? "opacity-0 scale-110" : "opacity-100"
+        }`}
+      >
+        <h2
+          className="font-serif font-bold text-foreground"
+          style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}
         >
           NoteCraft
-        </h1>
+        </h2>
       </div>
     </div>
   );
