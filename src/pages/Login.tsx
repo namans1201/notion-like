@@ -354,7 +354,7 @@ export default function Login() {
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                   filter={shadowFilter}
-                  className="transition-all duration-300"
+                  style={{ transition: "fill 0.2s ease" }}
                 />
                 {isTextArea && (
                   <text
