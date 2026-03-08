@@ -313,9 +313,16 @@ export default function Login() {
       </div>
 
       <div
-        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-500 ease-out ${
-          phase !== "idle" ? "opacity-0 scale-110" : "opacity-100"
+        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all ease-out ${
+          phase === "assembling" ? "opacity-0 duration-[2s] delay-[2s]" : 
+          phase === "idle" ? "opacity-100 duration-500" :
+          "opacity-0 scale-110 duration-500"
         }`}
+        style={{
+          opacity: phase === "assembling" && assembled ? 1 : phase === "idle" ? 1 : 0,
+          transition: phase === "assembling" ? "opacity 1.5s ease 2.2s" : "all 0.5s ease-out",
+          transform: phase !== "idle" && phase !== "assembling" ? "scale(1.1)" : "scale(1)",
+        }}
       >
         <h2
           className="font-serif font-bold text-foreground"
