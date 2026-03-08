@@ -227,6 +227,9 @@ export default function Login() {
             <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
             </filter>
+            <filter id="piece-shadow-big" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="hsl(0 0% 0%)" floodOpacity="0.35" />
+            </filter>
           </defs>
           {Array.from({ length: rows * cols }).map((_, i) => {
             const row = Math.floor(i / cols);
