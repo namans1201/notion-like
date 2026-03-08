@@ -332,10 +332,10 @@ export default function Login() {
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
-                  transformOrigin: `${pieceW / 2}px ${pieceH / 2}px`,
+                  transformOrigin: `${baseX + pieceW / 2}px ${baseY + pieceH / 2}px`,
                   transition: transitionStyle,
                   opacity,
-                  willChange: isSplitting ? "transform, opacity" : "auto",
+                  willChange: phase !== "idle" ? "transform, opacity" : "auto",
                 }}
                 className={isSecret ? "cursor-pointer" : "cursor-default"}
                 onMouseEnter={() => setHoveredPiece(i)}
