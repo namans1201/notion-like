@@ -289,7 +289,7 @@ export default function Login() {
               ty = baseY + exitOffY;
               rotation = rotAngle;
               scale = 0.3;
-              transitionStyle = `transform 550ms cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 400ms ease-out ${exitStagger + 0.1}s`;
+              transitionStyle = `transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 1s ease-out ${exitStagger + 0.2}s`;
               opacity = 0;
             }
 
