@@ -180,6 +180,7 @@ const Index = () => {
                 onDelete={deleteNote}
                 onTogglePin={togglePin}
                 onToggleLock={handleToggleLock}
+                onDuplicate={duplicateNote}
               />
             ) : isHome && !activeNoteId ? (
               <HomeView

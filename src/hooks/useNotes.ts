@@ -280,5 +280,6 @@ export function useNotes() {
     permanentlyDeleteFolder,
     emptyTrash,
     moveNote,
+    duplicateNote,
   };
 }
