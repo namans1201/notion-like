@@ -125,6 +125,24 @@ export function useNotes() {
     );
   }, []);
 
+  const duplicateNote = useCallback((id: string) => {
+    const original = notes.find(n => n.id === id);
+    if (!original) return null;
+    const dup: Note = {
+      ...original,
+      id: generateId(),
+      title: `${original.title} (copy)`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pinned: false,
+      deleted: false,
+      deletedAt: undefined,
+    };
+    setNotes(prev => [dup, ...prev]);
+    setActiveNoteId(dup.id);
+    return dup;
+  }, [notes]);
+
   const changeFolderColor = useCallback((id: string, color: string) => {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, color } : f)));
   }, []);
