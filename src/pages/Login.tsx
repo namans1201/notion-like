@@ -233,6 +233,10 @@ export default function Login() {
               key={i}
               transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
               className="cursor-pointer"
+              style={{
+                opacity: 0,
+                animation: `fade-in 0.5s ease-out ${delay}ms forwards`,
+              }}
               onMouseEnter={() => setHoveredPiece(i)}
               onMouseLeave={() => setHoveredPiece(null)}
               onClick={() => handlePieceClick(i)}
