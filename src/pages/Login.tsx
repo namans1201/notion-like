@@ -195,14 +195,14 @@ export default function Login() {
     if (index !== SECRET_PIECE || phase !== "idle") return;
 
     localStorage.setItem("notecraft-auth", "true");
+    // Phase 1: all other pieces fall down
     setPhase("splitPieces");
-
-    // Let others disassemble while secret stays anchored
-    setTimeout(() => setPhase("focusSecret"), 550);
-    // Then zoom secret piece to fill screen
-    setTimeout(() => setPhase("zoomSecret"), 900);
-    // Land on home once zoom is almost complete
-    setTimeout(() => navigate("/"), 1550);
+    // Phase 2: secret piece gains bold shadow, slight lift
+    setTimeout(() => setPhase("focusSecret"), 800);
+    // Phase 3: secret zooms to center of screen
+    setTimeout(() => setPhase("zoomSecret"), 1400);
+    // Navigate once zoom finishes
+    setTimeout(() => navigate("/"), 2300);
   }, [phase, navigate]);
 
   return (
@@ -265,13 +265,18 @@ export default function Login() {
             const entranceY = (dy / dist) * entranceMagnitude;
             const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
 
-            // Exit: pull outward with rotation and dissolve
-            const exitMagnitude = 500;
-            const exitOffX = (dx / dist) * exitMagnitude;
-            const exitOffY = (dy / dist) * exitMagnitude;
-            // Seeded rotation: each piece gets a consistent slight rotation
-            const rotAngle = ((seededRandom(i * 53 + 7) - 0.5) * 30); // -15° to +15°
-            const exitStagger = dist * 0.07;
+            // Fall: pieces drop straight down with slight random horizontal drift
+            const fallDistance = svgH + 200; // fall below viewport
+            const fallDriftX = (seededRandom(i * 41 + 3) - 0.5) * 120; // slight sideways drift
+            const fallRotation = (seededRandom(i * 53 + 7) - 0.5) * 40; // -20° to +20°
+            // Stagger: pieces closer to the secret piece fall first (ripple effect)
+            const secretBaseX = pad + SECRET_COL * pieceW + pieceW / 2;
+            const secretBaseY = pad + SECRET_ROW * pieceH + pieceH / 2;
+            const pieceMidX = baseX + pieceW / 2;
+            const pieceMidY = baseY + pieceH / 2;
+            const distToSecret = Math.sqrt((pieceMidX - secretBaseX) ** 2 + (pieceMidY - secretBaseY) ** 2);
+            const maxDist = Math.sqrt(svgW * svgW + svgH * svgH);
+            const fallDelay = (distToSecret / maxDist) * 0.5; // 0 – 0.5s stagger
 
             const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret" || phase === "done";
@@ -294,19 +299,23 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting && isSecret) {
+              // Secret piece stays put, shadow grows, then zooms to center
               tx = baseX;
               ty = baseY;
 
               if (phase === "splitPieces") {
+                // Stays still while others fall
                 shadowFilter = "url(#piece-shadow-focus)";
-                transitionStyle = `transform 0.25s ease`;
+                transitionStyle = "none";
                 opacity = 1;
               } else if (phase === "focusSecret") {
+                // Bold shadow + slight scale lift
                 shadowFilter = "url(#piece-shadow-big)";
-                scale = 1.03;
-                transitionStyle = `transform 0.3s ease`;
+                scale = 1.05;
+                transitionStyle = `transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)`;
                 opacity = 1;
               } else if (phase === "zoomSecret") {
+                // Zoom to center and fill screen
                 const pieceCenterX = baseX + pieceW / 2;
                 const pieceCenterY = baseY + pieceH / 2;
                 const svgCenterX = svgW / 2;
@@ -316,15 +325,16 @@ export default function Login() {
                 tx = baseX + (svgCenterX - pieceCenterX);
                 ty = baseY + (svgCenterY - pieceCenterY);
                 scale = zoomScale;
-                transitionStyle = `transform 0.85s cubic-bezier(0.35, 0, 0.2, 1)`;
+                transitionStyle = `transform 0.9s cubic-bezier(0.25, 0, 0.2, 1)`;
                 opacity = 1;
               }
             } else if (isSplitting) {
-              tx = baseX + exitOffX;
-              ty = baseY + exitOffY;
-              rotation = rotAngle;
+              // Other pieces: fall down with gravity-like easing
+              tx = baseX + fallDriftX;
+              ty = baseY + fallDistance;
+              rotation = fallRotation;
               scale = 1;
-              transitionStyle = `transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 1s ease-out ${exitStagger + 0.2}s`;
+              transitionStyle = `transform 0.9s cubic-bezier(0.55, 0, 1, 0.45) ${fallDelay}s, opacity 0.6s ease-out ${fallDelay + 0.4}s`;
               opacity = 0;
             }
 
