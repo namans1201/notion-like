@@ -204,7 +204,13 @@ export default function Login() {
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');
+        @keyframes pieceIn {
+          from { opacity: 0; transform: scale(0.85); }
+          to { opacity: 1; transform: scale(1); }
+        }
+      `}</style>
 
       <svg
         viewBox={`0 0 ${svgW} ${svgH}`}
