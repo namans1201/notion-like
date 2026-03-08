@@ -88,6 +88,50 @@ export function useNotes() {
     );
   }, []);
 
+  const toggleStar = useCallback((id: string) => {
+    setNotes(prev =>
+      prev.map(n => (n.id === id ? { ...n, starred: !n.starred } : n))
+    );
+  }, []);
+
+  const addTag = useCallback((id: string, tag: string) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id && !n.tags.includes(tag)
+          ? { ...n, tags: [...n.tags, tag], updatedAt: new Date().toISOString() }
+          : n
+      )
+    );
+  }, []);
+
+  const removeTag = useCallback((id: string, tag: string) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id
+          ? { ...n, tags: n.tags.filter(t => t !== tag), updatedAt: new Date().toISOString() }
+          : n
+      )
+    );
+  }, []);
+
+  const createNoteFromTemplate = useCallback((title: string, content: string, folderId: string | null = null) => {
+    const resolvedFolderId = folderId ?? (activeFolderId && activeFolderId !== "__unfiled__" ? activeFolderId : null);
+    const note: Note = {
+      id: generateId(),
+      title,
+      content,
+      folderId: resolvedFolderId,
+      tags: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pinned: false,
+      locked: false,
+    };
+    setNotes(prev => [note, ...prev]);
+    setActiveNoteId(note.id);
+    return note;
+  }, [activeFolderId]);
+
   const createFolder = useCallback((name: string) => {
     const folder: Folder = {
       id: generateId(),
