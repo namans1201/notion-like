@@ -1,75 +1,106 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const SECRET_PIECE = 23;
+const SECRET_PIECE = 22;
 
-// Classic jigsaw puzzle piece with rounded tabs/blanks
-function puzzlePath(row: number, col: number, cols: number, rows: number, w: number, h: number) {
-  const tabSize = w * 0.12;
-  const neck = w * 0.06;
+type Edge = -1 | 0 | 1; // -1 inward, 0 flat border, 1 outward
 
-  const hasTop = row > 0;
-  const hasRight = col < cols - 1;
-  const hasBottom = row < rows - 1;
-  const hasLeft = col > 0;
+function seededSign(seed: number) {
+  return ((Math.sin(seed * 12.9898) * 43758.5453) % 1) > 0 ? 1 : -1;
+}
 
-  // Deterministic tab direction
-  const seed = row * 1000 + col;
-  const topOut = ((seed * 3 + 7) % 2) === 0;
-  const rightOut = ((seed * 5 + 11) % 2) === 0;
-  const bottomOut = (((seed + 1) * 3 + 7) % 2) === 0;
-  const leftOut = (((row * 1000 + col - 1) * 5 + 11) % 2) !== 0;
+function buildConnectors(rows: number, cols: number) {
+  const horizontal: Edge[][] = Array.from({ length: rows + 1 }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => {
+      if (r === 0 || r === rows) return 0;
+      return seededSign(r * 101 + c * 37) as Edge;
+    })
+  );
 
-  const mx = w / 2;
-  const my = h / 2;
+  const vertical: Edge[][] = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols + 1 }, (_, c) => {
+      if (c === 0 || c === cols) return 0;
+      return seededSign(r * 73 + c * 131 + 17) as Edge;
+    })
+  );
 
-  let d = `M 0 0`;
+  return { horizontal, vertical };
+}
 
-  // Top edge
-  if (hasTop) {
-    const dir = topOut ? -1 : 1;
-    d += ` L ${mx - neck * 1.8} 0`;
-    d += ` C ${mx - neck * 1.2} 0, ${mx - neck * 1.5} ${dir * tabSize * 0.3}, ${mx - neck} ${dir * tabSize * 0.5}`;
-    d += ` C ${mx - neck * 0.3} ${dir * tabSize * 0.9}, ${mx - tabSize} ${dir * tabSize * 1.4}, ${mx} ${dir * tabSize * 1.4}`;
-    d += ` C ${mx + tabSize} ${dir * tabSize * 1.4}, ${mx + neck * 0.3} ${dir * tabSize * 0.9}, ${mx + neck} ${dir * tabSize * 0.5}`;
-    d += ` C ${mx + neck * 1.5} ${dir * tabSize * 0.3}, ${mx + neck * 1.2} 0, ${mx + neck * 1.8} 0`;
-  }
-  d += ` L ${w} 0`;
+function edgeTop(w: number, side: Edge, depth: number) {
+  if (side === 0) return `L ${w} 0`;
+  const dir = -side; // top outward goes negative y
+  const x1 = w * 0.35;
+  const x2 = w * 0.65;
+  const xmid = w * 0.5;
+  const neck = w * 0.09;
 
-  // Right edge
-  if (hasRight) {
-    const dir = rightOut ? 1 : -1;
-    d += ` L ${w} ${my - neck * 1.8}`;
-    d += ` C ${w} ${my - neck * 1.2}, ${w + dir * tabSize * 0.3} ${my - neck * 1.5}, ${w + dir * tabSize * 0.5} ${my - neck}`;
-    d += ` C ${w + dir * tabSize * 0.9} ${my - neck * 0.3}, ${w + dir * tabSize * 1.4} ${my - tabSize}, ${w + dir * tabSize * 1.4} ${my}`;
-    d += ` C ${w + dir * tabSize * 1.4} ${my + tabSize}, ${w + dir * tabSize * 0.9} ${my + neck * 0.3}, ${w + dir * tabSize * 0.5} ${my + neck}`;
-    d += ` C ${w + dir * tabSize * 0.3} ${my + neck * 1.5}, ${w} ${my + neck * 1.2}, ${w} ${my + neck * 1.8}`;
-  }
-  d += ` L ${w} ${h}`;
+  return [
+    `L ${x1} 0`,
+    `C ${x1 + neck} 0, ${xmid - neck * 1.2} ${dir * depth * 0.7}, ${xmid} ${dir * depth}`,
+    `C ${xmid + neck * 1.2} ${dir * depth * 0.7}, ${x2 - neck} 0, ${x2} 0`,
+    `L ${w} 0`,
+  ].join(" ");
+}
 
-  // Bottom edge (right to left)
-  if (hasBottom) {
-    const dir = bottomOut ? 1 : -1;
-    d += ` L ${mx + neck * 1.8} ${h}`;
-    d += ` C ${mx + neck * 1.2} ${h}, ${mx + neck * 1.5} ${h + dir * tabSize * 0.3}, ${mx + neck} ${h + dir * tabSize * 0.5}`;
-    d += ` C ${mx + neck * 0.3} ${h + dir * tabSize * 0.9}, ${mx + tabSize} ${h + dir * tabSize * 1.4}, ${mx} ${h + dir * tabSize * 1.4}`;
-    d += ` C ${mx - tabSize} ${h + dir * tabSize * 1.4}, ${mx - neck * 0.3} ${h + dir * tabSize * 0.9}, ${mx - neck} ${h + dir * tabSize * 0.5}`;
-    d += ` C ${mx - neck * 1.5} ${h + dir * tabSize * 0.3}, ${mx - neck * 1.2} ${h}, ${mx - neck * 1.8} ${h}`;
-  }
-  d += ` L 0 ${h}`;
+function edgeRight(w: number, h: number, side: Edge, depth: number) {
+  if (side === 0) return `L ${w} ${h}`;
+  const dir = side; // right outward positive x
+  const y1 = h * 0.35;
+  const y2 = h * 0.65;
+  const ymid = h * 0.5;
+  const neck = h * 0.09;
 
-  // Left edge (bottom to top)
-  if (hasLeft) {
-    const dir = leftOut ? -1 : 1;
-    d += ` L 0 ${my + neck * 1.8}`;
-    d += ` C 0 ${my + neck * 1.2}, ${dir * tabSize * 0.3} ${my + neck * 1.5}, ${dir * tabSize * 0.5} ${my + neck}`;
-    d += ` C ${dir * tabSize * 0.9} ${my + neck * 0.3}, ${dir * tabSize * 1.4} ${my + tabSize}, ${dir * tabSize * 1.4} ${my}`;
-    d += ` C ${dir * tabSize * 1.4} ${my - tabSize}, ${dir * tabSize * 0.9} ${my - neck * 0.3}, ${dir * tabSize * 0.5} ${my - neck}`;
-    d += ` C ${dir * tabSize * 0.3} ${my - neck * 1.5}, 0 ${my - neck * 1.2}, 0 ${my - neck * 1.8}`;
-  }
-  d += ` L 0 0 Z`;
+  return [
+    `L ${w} ${y1}`,
+    `C ${w} ${y1 + neck}, ${w + dir * depth * 0.7} ${ymid - neck * 1.2}, ${w + dir * depth} ${ymid}`,
+    `C ${w + dir * depth * 0.7} ${ymid + neck * 1.2}, ${w} ${y2 - neck}, ${w} ${y2}`,
+    `L ${w} ${h}`,
+  ].join(" ");
+}
 
-  return d;
+function edgeBottom(w: number, h: number, side: Edge, depth: number) {
+  if (side === 0) return `L 0 ${h}`;
+  const dir = side; // bottom outward positive y
+  const x1 = w * 0.65;
+  const x2 = w * 0.35;
+  const xmid = w * 0.5;
+  const neck = w * 0.09;
+
+  return [
+    `L ${x1} ${h}`,
+    `C ${x1 - neck} ${h}, ${xmid + neck * 1.2} ${h + dir * depth * 0.7}, ${xmid} ${h + dir * depth}`,
+    `C ${xmid - neck * 1.2} ${h + dir * depth * 0.7}, ${x2 + neck} ${h}, ${x2} ${h}`,
+    `L 0 ${h}`,
+  ].join(" ");
+}
+
+function edgeLeft(h: number, side: Edge, depth: number) {
+  if (side === 0) return `L 0 0`;
+  const dir = -side; // left outward negative x
+  const y1 = h * 0.65;
+  const y2 = h * 0.35;
+  const ymid = h * 0.5;
+  const neck = h * 0.09;
+
+  return [
+    `L 0 ${y1}`,
+    `C 0 ${y1 - neck}, ${dir * depth * 0.7} ${ymid + neck * 1.2}, ${dir * depth} ${ymid}`,
+    `C ${dir * depth * 0.7} ${ymid - neck * 1.2}, 0 ${y2 + neck}, 0 ${y2}`,
+    `L 0 0`,
+  ].join(" ");
+}
+
+function puzzlePiecePath(w: number, h: number, edges: { top: Edge; right: Edge; bottom: Edge; left: Edge }) {
+  const depth = Math.min(w, h) * 0.18;
+  return [
+    `M 0 0`,
+    edgeTop(w, edges.top, depth),
+    edgeRight(w, h, edges.right, depth),
+    edgeBottom(w, h, edges.bottom, depth),
+    edgeLeft(h, edges.left, depth),
+    `Z`,
+  ].join(" ");
 }
 
 export default function Login() {
@@ -80,70 +111,64 @@ export default function Login() {
   const cols = 8;
   const rows = 5;
 
+  const connectors = useMemo(() => buildConnectors(rows, cols), [rows, cols]);
+
+  const pieceW = 120;
+  const pieceH = 120;
+  const pad = 32;
+  const svgW = cols * pieceW + pad * 2;
+  const svgH = rows * pieceH + pad * 2;
+
   const handlePieceClick = (index: number) => {
-    if (index === SECRET_PIECE) {
-      setClickedSecret(true);
-      setTimeout(() => {
-        localStorage.setItem("notecraft-auth", "true");
-        navigate("/");
-      }, 800);
-    }
+    if (index !== SECRET_PIECE) return;
+    setClickedSecret(true);
+    setTimeout(() => {
+      localStorage.setItem("notecraft-auth", "true");
+      navigate("/");
+    }, 700);
   };
 
-  const pw = 100;
-  const ph = 100;
-  const pad = pw * 0.3;
-  const svgW = cols * pw + pad * 2;
-  const svgH = rows * ph + pad * 2;
-
   return (
-    <div className="h-screen w-screen bg-black relative overflow-hidden flex items-center justify-center">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap');`}</style>
+    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
 
-      {/* Full-screen SVG puzzle */}
       <svg
         viewBox={`0 0 ${svgW} ${svgH}`}
         preserveAspectRatio="xMidYMid slice"
-        className={`absolute inset-0 w-full h-full transition-all duration-700 ${
-          clickedSecret ? "scale-105 opacity-0" : ""
-        }`}
+        className={`absolute inset-0 w-full h-full transition-all duration-700 ${clickedSecret ? "opacity-0 scale-105" : "opacity-100"}`}
       >
         {Array.from({ length: rows * cols }).map((_, i) => {
           const row = Math.floor(i / cols);
           const col = i % cols;
           const isSecret = i === SECRET_PIECE;
           const isHovered = hoveredPiece === i;
-          const isLight = (row + col) % 2 === 0;
 
-          const baseFill = isLight ? 13 : 7;
-          const hoverFill = isLight ? 20 : 15;
+          const top = connectors.horizontal[row][col];
+          const right = connectors.vertical[row][col + 1];
+          const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
+          const left = (connectors.vertical[row][col] * -1) as Edge;
 
           return (
             <g
               key={i}
-              transform={`translate(${pad + col * pw}, ${pad + row * ph})`}
+              transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
+              className="cursor-pointer"
               onMouseEnter={() => setHoveredPiece(i)}
               onMouseLeave={() => setHoveredPiece(null)}
               onClick={() => handlePieceClick(i)}
-              className="cursor-pointer"
             >
               <path
-                d={puzzlePath(row, col, cols, rows, pw, ph)}
-                fill={
-                  isSecret && isHovered
-                    ? "hsl(0,0%,22%)"
-                    : `hsl(0,0%,${isHovered ? hoverFill : baseFill}%)`
-                }
-                stroke="hsl(0,0%,20%)"
-                strokeWidth="0.6"
-                strokeLinejoin="round"
-                className="transition-colors duration-300"
+                d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
+                fill={isHovered ? "hsl(0 0% 93%)" : "hsl(0 0% 95%)"}
+                stroke={isSecret && isHovered ? "hsl(0 0% 48%)" : "hsl(0 0% 72%)"}
+                strokeWidth="1.1"
+                className="transition-all duration-200"
               />
-              {/* Secret keyhole hint */}
+
               {isSecret && isHovered && (
-                <g opacity="0.18">
-                  <circle cx={pw / 2} cy={ph / 2 - 5} r="5" fill="none" stroke="white" strokeWidth="1" />
-                  <rect x={pw / 2 - 1.5} y={ph / 2} width="3" height="8" rx="1" fill="white" />
+                <g opacity="0.28">
+                  <circle cx={pieceW / 2} cy={pieceH / 2 - 6} r="6" fill="none" stroke="hsl(0 0% 25%)" strokeWidth="1.2" />
+                  <rect x={pieceW / 2 - 2} y={pieceH / 2} width="4" height="10" rx="1" fill="hsl(0 0% 25%)" />
                 </g>
               )}
             </g>
@@ -151,26 +176,14 @@ export default function Login() {
         })}
       </svg>
 
-      {/* Center brand */}
-      <div
-        className={`relative z-10 text-center transition-all duration-700 pointer-events-none ${
-          clickedSecret ? "scale-150 opacity-0" : ""
-        }`}
-      >
+      <div className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-700 ${clickedSecret ? "opacity-0 scale-110" : "opacity-100"}`}>
         <h1
-          className="text-5xl md:text-7xl lg:text-8xl font-light tracking-wide text-white/90"
-          style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 300 }}
+          className="text-[clamp(2.5rem,8vw,6rem)] tracking-wide text-[hsl(0_0%_15%)]"
+          style={{ fontFamily: '"Google Sans", "Product Sans", system-ui, sans-serif', fontWeight: 500 }}
         >
-          Note<span className="text-white/25">Craft</span>
+          NoteCraft
         </h1>
       </div>
-
-      {/* Click flash */}
-      {clickedSecret && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center">
-          <div className="w-3 h-3 rounded-full bg-white/80 animate-ping" />
-        </div>
-      )}
     </div>
   );
 }
