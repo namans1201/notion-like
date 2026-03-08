@@ -6,6 +6,13 @@ import { StickyNote, FileText, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const Index = () => {
+  const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("notecraft-theme", dark ? "dark" : "light");
+  }, [dark]);
+
   const {
     notes,
     allNotes,
