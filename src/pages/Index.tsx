@@ -97,9 +97,11 @@ const Index = () => {
     ? "Trash"
     : isHome
       ? "Home"
-      : activeFolderId === "__unfiled__"
+      : activeFolderId === "__all__"
         ? "All Notes"
-        : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
+        : activeFolderId === "__unfiled__"
+          ? "Uncategorized"
+          : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
 
   return (
     <SidebarProvider>
@@ -109,7 +111,7 @@ const Index = () => {
           allNotes={allNotes}
           folders={folders}
           activeNoteId={activeNoteId}
-          activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId}
+          activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId === "__all__" ? "__all__" : activeFolderId}
           searchQuery={searchQuery}
           allNotesCount={unfiledCount}
           showTrash={showTrash}

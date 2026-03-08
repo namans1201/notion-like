@@ -185,9 +185,9 @@ export function useNotes() {
   }, []);
 
   const selectFolder = useCallback((id: string | null) => {
-    // null means "unfiled notes"
     setIsHome(false);
-    setActiveFolderId(id ?? "__unfiled__");
+    // null = uncategorized, "__all__" = all notes, else folder id
+    setActiveFolderId(id === "__all__" ? "__all__" : (id ?? "__unfiled__"));
     setShowTrash(false);
     setActiveNoteId(null);
   }, []);
@@ -204,10 +204,10 @@ export function useNotes() {
   // Filtered notes based on current view
   const filteredNotes = activeNotes
     .filter(n => {
-      if (isHome) {
-        // Home shows all notes
+      if (isHome || activeFolderId === "__all__") {
+        // Show all notes
       } else if (activeFolderId === "__unfiled__") {
-        // Only notes without a folder
+        // Only notes without a folder (Uncategorized)
         if (n.folderId) return false;
       } else if (activeFolderId) {
         if (n.folderId !== activeFolderId) return false;
