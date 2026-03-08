@@ -192,6 +192,17 @@
   @apply mb-1;
 }
 
+/* Toggle block styles */
+.tiptap .toggle-block {
+  @apply border border-border rounded-lg my-4;
+}
+.tiptap .toggle-block .toggle-summary {
+  @apply px-4 py-2 cursor-pointer font-medium text-sm select-none hover:bg-muted/50 transition-colors;
+}
+.tiptap .toggle-block .toggle-content {
+  @apply px-4 pb-3;
+}
+
 /* Task list styles */
 .tiptap ul[data-type="taskList"] {
   @apply list-none pl-0 space-y-0;
