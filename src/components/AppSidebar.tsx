@@ -62,6 +62,7 @@ interface AppSidebarProps {
   onChangeFolderColor: (id: string, color: string) => void;
   onShowTrash: (show: boolean) => void;
   onGoHome: () => void;
+  onMoveNote: (noteId: string, folderId: string | null) => void;
 }
 
 export default function AppSidebar({
