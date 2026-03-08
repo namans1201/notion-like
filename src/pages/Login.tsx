@@ -243,7 +243,7 @@ export default function Login() {
             >
               <path
                 d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                fill={isHovered ? "hsl(0 0% 98%)" : "hsl(0 0% 96%)"}
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
