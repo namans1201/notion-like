@@ -46,6 +46,7 @@ export function useNotes() {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       pinned: false,
+      locked: false,
     };
     setNotes(prev => [note, ...prev]);
     setActiveNoteId(note.id);
