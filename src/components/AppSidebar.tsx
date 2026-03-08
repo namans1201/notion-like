@@ -258,7 +258,13 @@ export default function AppSidebar({
             <SidebarMenu>
 
               {folders.map((folder) => (
-                <SidebarMenuItem key={folder.id}>
+                <SidebarMenuItem
+                  key={folder.id}
+                  onDragOver={handleDragOver}
+                  onDragEnter={() => setDragOverTarget(folder.id)}
+                  onDragLeave={() => setDragOverTarget(null)}
+                  onDrop={(e) => handleDrop(e, folder.id)}
+                >
                   {editingFolderId === folder.id ? (
                     <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden min-w-0">
                       <input
