@@ -105,6 +105,7 @@ const Index = () => {
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar
           notes={notes}
+          allNotes={allNotes}
           folders={folders}
           activeNoteId={activeNoteId}
           activeFolderId={activeFolderId === "__unfiled__" ? null : activeFolderId}
