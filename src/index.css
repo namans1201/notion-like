@@ -106,6 +106,32 @@
   display: none;
 }
 
+/* Drag handle styles */
+.drag-handle {
+  position: fixed;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+  width: 20px;
+  height: 24px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  z-index: 50;
+}
+.drag-handle:hover {
+  background-color: hsl(var(--muted));
+}
+.drag-handle::after {
+  content: '⠿';
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+
 /* Tiptap editor styles */
 .tiptap {
   outline: none;

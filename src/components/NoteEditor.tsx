@@ -15,6 +15,7 @@ import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { common, createLowlight } from "lowlight";
+import GlobalDragHandle from "tiptap-extension-global-drag-handle";
 import { useEffect, useCallback, useRef, useState } from "react";
 import type { Note } from "@/types/note";
 import {
@@ -80,6 +81,9 @@ export default function NoteEditor({
       SlashCommands,
       Callout,
       ToggleBlock,
+      GlobalDragHandle.configure({
+        dragHandleWidth: 24,
+      }),
     ],
     content: note.content,
     onUpdate: ({ editor }) => {
