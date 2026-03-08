@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 type Edge = -1 | 0 | 1;
@@ -159,15 +159,23 @@ function puzzlePiecePath(
   return parts.join(" ");
 }
 
-// Secret piece at row 3, col 3 — overlaps the "N" in NoteCraft
-const SECRET_ROW = 3;
-const SECRET_COL = 3;
+// Secret piece — upper right diagonal from center (row 2, col 8)
+const SECRET_ROW = 2;
+const SECRET_COL = 8;
 const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"idle" | "fadeTitle" | "splitPieces" | "done">("idle");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "done">("assembling");
+  const [assembled, setAssembled] = useState(false);
+
+  // Entrance: pieces fly in and assemble
+  useEffect(() => {
+    const t1 = setTimeout(() => setAssembled(true), 100);
+    const t2 = setTimeout(() => setPhase("idle"), 3200);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
 
   const cols = 12;
   const rows = 7;
@@ -184,7 +192,7 @@ export default function Login() {
   const centerY = rows / 2;
 
   const handlePieceClick = useCallback((index: number) => {
-    if (index !== SECRET_PIECE || phase !== "idle") return;
+    if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
     // Phase 1: fade the title
     setPhase("fadeTitle");
@@ -231,31 +239,57 @@ export default function Login() {
             const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
             const left = (connectors.vertical[row][col] * -1) as Edge;
 
-            // Calculate explosion offset for split phase
+            // Distance from center for both animations
             const dx = col - centerX;
             const dy = row - centerY;
             const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const magnitude = 800;
-            const offsetX = (dx / dist) * magnitude;
-            const offsetY = (dy / dist) * magnitude;
-            const delay = dist * 0.04;
 
             const baseX = pad + col * pieceW;
             const baseY = pad + row * pieceH;
 
+            // Entrance: pieces start scattered far away, assemble to base position
+            const entranceMagnitude = 900;
+            const entranceX = (dx / dist) * entranceMagnitude;
+            const entranceY = (dy / dist) * entranceMagnitude;
+            const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
+
+            // Exit explosion
+            const exitMagnitude = 800;
+            const exitX = (dx / dist) * exitMagnitude;
+            const exitY = (dy / dist) * exitMagnitude;
+            const exitDelay = dist * 0.04;
+
+            const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "done";
-            const tx = isSplitting ? baseX + offsetX : baseX;
-            const ty = isSplitting ? baseY + offsetY : baseY;
+
+            let tx = baseX;
+            let ty = baseY;
+            let transitionStyle = "none";
+            let opacity = 1;
+
+            if (isAssembling && !assembled) {
+              tx = baseX + entranceX;
+              ty = baseY + entranceY;
+              opacity = 0;
+            } else if (isAssembling && assembled) {
+              tx = baseX;
+              ty = baseY;
+              transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
+              opacity = 1;
+            } else if (isSplitting) {
+              tx = baseX + exitX;
+              ty = baseY + exitY;
+              transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${exitDelay}s, opacity 0.6s ease ${exitDelay + 0.3}s`;
+              opacity = phase === "done" ? 0 : 1;
+            }
 
             return (
               <g
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px)`,
-                  transition: isSplitting
-                    ? `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${delay}s, opacity 0.6s ease ${delay + 0.3}s`
-                    : "none",
-                  opacity: phase === "done" ? 0 : 1,
+                  transition: transitionStyle,
+                  opacity,
                 }}
                 className={isSecret ? "cursor-pointer" : "cursor-default"}
                 onMouseEnter={() => setHoveredPiece(i)}
@@ -278,9 +312,16 @@ export default function Login() {
       </div>
 
       <div
-        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-500 ease-out ${
-          phase !== "idle" ? "opacity-0 scale-110" : "opacity-100"
+        className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all ease-out ${
+          phase === "assembling" ? "opacity-0 duration-[2s] delay-[2s]" : 
+          phase === "idle" ? "opacity-100 duration-500" :
+          "opacity-0 scale-110 duration-500"
         }`}
+        style={{
+          opacity: phase === "assembling" && assembled ? 1 : phase === "idle" ? 1 : 0,
+          transition: phase === "assembling" ? "opacity 1.5s ease 2.2s" : "all 0.5s ease-out",
+          transform: phase !== "idle" && phase !== "assembling" ? "scale(1.1)" : "scale(1)",
+        }}
       >
         <h2
           className="font-serif font-bold text-foreground"
