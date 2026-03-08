@@ -238,16 +238,30 @@
   @apply border border-border rounded-lg my-4;
 }
 .tiptap .toggle-block .toggle-summary {
-  @apply px-4 py-2 cursor-pointer font-medium text-sm select-none hover:bg-muted/50 transition-colors list-none flex items-center gap-2;
+  @apply px-4 py-2 cursor-pointer font-medium text-sm select-none hover:bg-muted/50 transition-colors flex items-center gap-2;
 }
-.tiptap .toggle-block .toggle-summary::before {
-  content: "▶";
+.tiptap .toggle-block .toggle-arrow {
   display: inline-block;
   font-size: 0.65em;
   transition: transform 0.2s ease;
+  cursor: pointer;
+  user-select: none;
 }
-.tiptap .toggle-block[data-open="true"] .toggle-summary::before {
+.tiptap .toggle-block .toggle-arrow::before {
+  content: "▶";
+}
+.tiptap .toggle-block[data-open="true"] .toggle-arrow {
   transform: rotate(90deg);
+}
+.tiptap .toggle-block .toggle-title {
+  outline: none;
+  cursor: text;
+  flex: 1;
+  min-width: 0;
+}
+.tiptap .toggle-block .toggle-title:empty::before {
+  content: "Type a title...";
+  color: hsl(var(--muted-foreground));
 }
 .tiptap .toggle-block .toggle-content {
   @apply px-4 pb-3;
