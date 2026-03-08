@@ -405,6 +405,7 @@ export default function NoteEditor({
       <div className="flex-1 overflow-y-auto px-8 py-4 tiptap-editor-wrapper">
         <BubbleToolbar editor={editor} />
         <EditorContent editor={editor} />
+        <KeyboardShortcuts />
       </div>
 
       {/* Character / Word Count Footer */}
