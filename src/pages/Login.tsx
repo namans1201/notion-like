@@ -225,17 +225,6 @@ export default function Login() {
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
             </filter>
           </defs>
-          {/* Map letters to pieces: "NoteCraft" on row 3, cols 2-10 */}
-          {(() => {
-            const letters = "NoteCraft";
-            const letterRow = 3;
-            const letterStartCol = 2;
-            const letterMap = new Map<number, string>();
-            for (let li = 0; li < letters.length; li++) {
-              letterMap.set(letterRow * cols + (letterStartCol + li), letters[li]);
-            }
-            return null; // just to set up the map in closure — we use it below
-          })()}
           {Array.from({ length: rows * cols }).map((_, i) => {
             const row = Math.floor(i / cols);
             const col = i % cols;
@@ -247,14 +236,16 @@ export default function Login() {
             const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
             const left = (connectors.vertical[row][col] * -1) as Edge;
 
-            // Letter mapping: "NoteCraft" on row 3, cols 2–10
-            const letterRow = 3;
-            const letterStartCol = 2;
-            const letters = "NoteCraft";
-            const letterIndex = row === letterRow ? col - letterStartCol : -1;
-            const letter = letterIndex >= 0 && letterIndex < letters.length ? letters[letterIndex] : null;
+            // Text spans rows 2-4 (to catch ascenders/descenders), cols 1-10
+            const textRow = 3;
+            const textStartCol = 1;
+            const textEndCol = 10;
+            const isTextArea = row >= textRow - 1 && row <= textRow + 1 && col >= textStartCol && col <= textEndCol;
 
-            // Distance from center for both animations
+            // The full text is positioned at the center of row 3
+            const textX = svgW / 2;
+            const textY = pad + textRow * pieceH + pieceH / 2;
+
             const dx = col - centerX;
             const dy = row - centerY;
             const dist = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -262,13 +253,11 @@ export default function Login() {
             const baseX = pad + col * pieceW;
             const baseY = pad + row * pieceH;
 
-            // Entrance
             const entranceMagnitude = 900;
             const entranceX = (dx / dist) * entranceMagnitude;
             const entranceY = (dy / dist) * entranceMagnitude;
             const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
 
-            // Exit explosion
             const exitMagnitude = 800;
             const exitX = (dx / dist) * exitMagnitude;
             const exitY = (dy / dist) * exitMagnitude;
@@ -314,13 +303,11 @@ export default function Login() {
                 onMouseLeave={() => setHoveredPiece(null)}
                 onClick={() => handlePieceClick(i)}
               >
-                {letter && (
-                  <defs>
-                    <clipPath id={clipId}>
-                      <path d={piecePath} />
-                    </clipPath>
-                  </defs>
-                )}
+                <defs>
+                  <clipPath id={clipId}>
+                    <path d={piecePath} />
+                  </clipPath>
+                </defs>
                 <path
                   d={piecePath}
                   fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
@@ -330,23 +317,23 @@ export default function Login() {
                   filter="url(#piece-shadow)"
                   className="transition-colors duration-200"
                 />
-                {letter && (
+                {isTextArea && (
                   <text
-                    x={pieceW / 2}
-                    y={pieceH / 2}
+                    x={textX - baseX}
+                    y={textY - baseY}
                     textAnchor="middle"
                     dominantBaseline="central"
                     clipPath={`url(#${clipId})`}
                     style={{
                       fontFamily: "Georgia, 'Times New Roman', serif",
                       fontWeight: 700,
-                      fontSize: "48px",
-                      fill: "hsl(0 0% 25%)",
+                      fontSize: "72px",
+                      fill: "hsl(0 0% 20%)",
                       pointerEvents: "none",
                       userSelect: "none",
                     }}
                   >
-                    {letter}
+                    NoteCraft
                   </text>
                 )}
               </g>
