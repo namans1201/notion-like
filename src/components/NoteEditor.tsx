@@ -162,13 +162,10 @@ export default function NoteEditor({
     }
   }, [newTag, note.id, onAddTag]);
 
-  const ToolbarButton = ({
-    onClick, active, children, title,
-  }: {
-    onClick: () => void; active?: boolean; children: React.ReactNode; title: string;
-  }) => (
+  const tbBtn = (title: string, onClick: () => void, active: boolean | undefined, children: React.ReactNode) => (
     <button
       type="button"
+      key={title}
       onClick={onClick}
       title={title}
       className={`p-1.5 rounded-md transition-colors ${
@@ -300,109 +297,53 @@ export default function NoteEditor({
 
       {/* Toolbar */}
       <div className="px-8 py-2 flex items-center gap-0.5 flex-wrap border-b border-border">
-        <ToolbarButton title="Bold" onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")}>
-          <Bold className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Italic" onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive("italic")}>
-          <Italic className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Strikethrough" onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive("strike")}>
-          <Strikethrough className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Inline Code (Ctrl+E)" onClick={() => editor.chain().focus().toggleCode().run()} active={editor.isActive("code")}>
-          <Code className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Highlight" onClick={() => editor.chain().focus().toggleHighlight().run()} active={editor.isActive("highlight")}>
-          <Highlighter className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Bold", () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"), <Bold className="w-4 h-4" />)}
+        {tbBtn("Italic", () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"), <Italic className="w-4 h-4" />)}
+        {tbBtn("Strikethrough", () => editor.chain().focus().toggleStrike().run(), editor.isActive("strike"), <Strikethrough className="w-4 h-4" />)}
+        {tbBtn("Inline Code (Ctrl+E)", () => editor.chain().focus().toggleCode().run(), editor.isActive("code"), <Code className="w-4 h-4" />)}
+        {tbBtn("Highlight", () => editor.chain().focus().toggleHighlight().run(), editor.isActive("highlight"), <Highlighter className="w-4 h-4" />)}
         <ColorPicker editor={editor} />
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        <ToolbarButton title="Heading 1" onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive("heading", { level: 1 })}>
-          <Heading1 className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Heading 2" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })}>
-          <Heading2 className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Heading 3" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive("heading", { level: 3 })}>
-          <Heading3 className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Heading 1", () => editor.chain().focus().toggleHeading({ level: 1 }).run(), editor.isActive("heading", { level: 1 }), <Heading1 className="w-4 h-4" />)}
+        {tbBtn("Heading 2", () => editor.chain().focus().toggleHeading({ level: 2 }).run(), editor.isActive("heading", { level: 2 }), <Heading2 className="w-4 h-4" />)}
+        {tbBtn("Heading 3", () => editor.chain().focus().toggleHeading({ level: 3 }).run(), editor.isActive("heading", { level: 3 }), <Heading3 className="w-4 h-4" />)}
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        <ToolbarButton title="Bullet List" onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive("bulletList")}>
-          <List className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Ordered List" onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive("orderedList")}>
-          <ListOrdered className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Task List" onClick={() => editor.chain().focus().toggleTaskList().run()} active={editor.isActive("taskList")}>
-          <CheckSquare className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Bullet List", () => editor.chain().focus().toggleBulletList().run(), editor.isActive("bulletList"), <List className="w-4 h-4" />)}
+        {tbBtn("Ordered List", () => editor.chain().focus().toggleOrderedList().run(), editor.isActive("orderedList"), <ListOrdered className="w-4 h-4" />)}
+        {tbBtn("Task List", () => editor.chain().focus().toggleTaskList().run(), editor.isActive("taskList"), <CheckSquare className="w-4 h-4" />)}
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        <ToolbarButton title="Link" onClick={handleSetLink} active={editor.isActive("link")}>
-          <LinkIcon className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Image" onClick={handleInsertImage}>
-          <ImageIcon className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Table" onClick={handleInsertTable}>
-          <TableIcon className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Code Block" onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive("codeBlock")}>
-          <Code2 className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Link", handleSetLink, editor.isActive("link"), <LinkIcon className="w-4 h-4" />)}
+        {tbBtn("Image", handleInsertImage, undefined, <ImageIcon className="w-4 h-4" />)}
+        {tbBtn("Table", handleInsertTable, undefined, <TableIcon className="w-4 h-4" />)}
+        {tbBtn("Code Block", () => editor.chain().focus().toggleCodeBlock().run(), editor.isActive("codeBlock"), <Code2 className="w-4 h-4" />)}
         <EmojiPicker onSelect={(emoji) => editor.chain().focus().insertContent(emoji).run()} />
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        <ToolbarButton title="Blockquote" onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive("blockquote")}>
-          <Quote className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Callout" onClick={() => (editor.chain().focus() as any).setCallout().run()}>
-          <AlertCircle className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Toggle Block" onClick={() => (editor.chain().focus() as any).setToggleBlock().run()}>
-          <ChevronsUpDown className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Divider" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-          <Minus className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Blockquote", () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"), <Quote className="w-4 h-4" />)}
+        {tbBtn("Callout", () => (editor.chain().focus() as any).setCallout().run(), undefined, <AlertCircle className="w-4 h-4" />)}
+        {tbBtn("Toggle Block", () => (editor.chain().focus() as any).setToggleBlock().run(), undefined, <ChevronsUpDown className="w-4 h-4" />)}
+        {tbBtn("Divider", () => editor.chain().focus().setHorizontalRule().run(), undefined, <Minus className="w-4 h-4" />)}
 
         <div className="w-px h-5 bg-border mx-1" />
 
-        <ToolbarButton title="Undo" onClick={() => editor.chain().focus().undo().run()}>
-          <Undo className="w-4 h-4" />
-        </ToolbarButton>
-        <ToolbarButton title="Redo" onClick={() => editor.chain().focus().redo().run()}>
-          <Redo className="w-4 h-4" />
-        </ToolbarButton>
+        {tbBtn("Undo", () => editor.chain().focus().undo().run(), undefined, <Undo className="w-4 h-4" />)}
+        {tbBtn("Redo", () => editor.chain().focus().redo().run(), undefined, <Redo className="w-4 h-4" />)}
 
         <div className="flex-1" />
 
-        <ToolbarButton title="Export Markdown" onClick={handleExportMarkdown}>
-          <Download className="w-4 h-4" />
-        </ToolbarButton>
-        {onDuplicate && (
-          <ToolbarButton title="Duplicate" onClick={() => onDuplicate(note.id)}>
-            <Copy className="w-4 h-4" />
-          </ToolbarButton>
-        )}
-        <ToolbarButton title={note.starred ? "Unstar" : "Star"} onClick={() => onToggleStar(note.id)} active={note.starred}>
-          {note.starred ? <StarOff className="w-4 h-4" /> : <Star className="w-4 h-4" />}
-        </ToolbarButton>
-        <ToolbarButton title={note.pinned ? "Unpin" : "Pin"} onClick={() => onTogglePin(note.id)} active={note.pinned}>
-          {note.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
-        </ToolbarButton>
-        <ToolbarButton title={note.locked ? "Unlock note" : "Lock note"} onClick={() => onToggleLock(note.id)} active={note.locked}>
-          {note.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
-        </ToolbarButton>
-        <ToolbarButton title="Delete" onClick={() => onDelete(note.id)}>
-          <Trash2 className="w-4 h-4 text-destructive" />
-        </ToolbarButton>
+        {tbBtn("Export Markdown", handleExportMarkdown, undefined, <Download className="w-4 h-4" />)}
+        {onDuplicate && tbBtn("Duplicate", () => onDuplicate(note.id), undefined, <Copy className="w-4 h-4" />)}
+        {tbBtn(note.starred ? "Unstar" : "Star", () => onToggleStar(note.id), note.starred, note.starred ? <StarOff className="w-4 h-4" /> : <Star className="w-4 h-4" />)}
+        {tbBtn(note.pinned ? "Unpin" : "Pin", () => onTogglePin(note.id), note.pinned, note.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />)}
+        {tbBtn(note.locked ? "Unlock note" : "Lock note", () => onToggleLock(note.id), note.locked, note.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />)}
+        {tbBtn("Delete", () => onDelete(note.id), undefined, <Trash2 className="w-4 h-4 text-destructive" />)}
       </div>
 
       {/* Editor with Bubble Menu */}
