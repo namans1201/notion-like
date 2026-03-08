@@ -295,24 +295,24 @@ export default function Login() {
               opacity = 1;
             } else if (isSplitting && isSecret) {
               // Secret piece: stays in place, shadow grows, then zooms
-              tx = baseX;
-              ty = baseY;
               shadowFilter = "url(#piece-shadow-big)";
               if (phase === "zoomSecret") {
-                // Calculate zoom to fill the entire SVG from the piece's center
+                // Scale from piece center — transformOrigin handles centering
+                // Just translate so piece center ends up at SVG center
                 const pieceCenterX = baseX + pieceW / 2;
                 const pieceCenterY = baseY + pieceH / 2;
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
-                // Translate piece center to SVG center, then scale up
                 const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
                 tx = baseX + (svgCenterX - pieceCenterX);
                 ty = baseY + (svgCenterY - pieceCenterY);
                 scale = zoomScale;
-                transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease`;
+                transitionStyle = `transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)`;
                 opacity = 1;
               } else {
-                transitionStyle = `filter 0.4s ease, transform 0.3s ease`;
+                tx = baseX;
+                ty = baseY;
+                transitionStyle = `transform 0.3s ease`;
                 opacity = 1;
               }
             } else if (isSplitting) {
