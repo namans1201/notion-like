@@ -103,7 +103,7 @@ export const ToggleBlock = Node.create({
       });
 
       summary.appendChild(arrow);
-      summary.appendChild(titleEl);
+      summary.appendChild(titleInput);
 
       const contentDOM = document.createElement("div");
       contentDOM.classList.add("toggle-content");
