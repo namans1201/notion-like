@@ -97,6 +97,15 @@
   }
 }
 
+/* Hide sidebar scrollbar */
+[data-sidebar="content"] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+[data-sidebar="content"]::-webkit-scrollbar {
+  display: none;
+}
+
 /* Tiptap editor styles */
 .tiptap {
   outline: none;
