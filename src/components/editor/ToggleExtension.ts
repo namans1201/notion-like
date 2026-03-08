@@ -18,54 +18,49 @@ export const ToggleBlock = Node.create({
     return {
       open: {
         default: true,
-        parseHTML: (element: HTMLElement) => element.hasAttribute("open"),
+        parseHTML: (element: HTMLElement) =>
+          element.getAttribute("data-open") === "true",
         renderHTML: (attributes: Record<string, any>) => {
-          if (attributes.open) {
-            return { open: "true" };
-          }
-          return {};
+          return { "data-open": attributes.open ? "true" : "false" };
         },
       },
     };
   },
 
   parseHTML() {
-    return [{ tag: "details" }];
+    return [{ tag: 'div[class="toggle-block"]' }];
   },
 
   renderHTML({ HTMLAttributes }) {
     return [
-      "details",
+      "div",
       mergeAttributes(HTMLAttributes, { class: "toggle-block" }),
-      ["summary", { class: "toggle-summary" }, "Click to toggle"],
+      ["div", { class: "toggle-summary" }, "Toggle"],
       ["div", { class: "toggle-content" }, 0],
     ];
   },
 
   addNodeView() {
     return ({ node, editor, getPos }) => {
-      const dom = document.createElement("details");
+      const dom = document.createElement("div");
       dom.classList.add("toggle-block");
-      if (node.attrs.open) {
-        dom.setAttribute("open", "true");
-      }
+      dom.setAttribute("data-open", node.attrs.open ? "true" : "false");
 
-      const summary = document.createElement("summary");
+      const summary = document.createElement("div");
       summary.classList.add("toggle-summary");
       summary.textContent = "Toggle";
       summary.addEventListener("click", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         const pos = getPos();
         if (typeof pos === "number") {
+          const isOpen = dom.getAttribute("data-open") === "true";
+          const newOpen = !isOpen;
+          dom.setAttribute("data-open", newOpen ? "true" : "false");
           editor.commands.command(({ tr }) => {
-            tr.setNodeAttribute(pos, "open", !dom.hasAttribute("open"));
+            tr.setNodeAttribute(pos, "open", newOpen);
             return true;
           });
-          if (dom.hasAttribute("open")) {
-            dom.removeAttribute("open");
-          } else {
-            dom.setAttribute("open", "true");
-          }
         }
       });
 
@@ -75,7 +70,18 @@ export const ToggleBlock = Node.create({
       dom.appendChild(summary);
       dom.appendChild(contentDOM);
 
-      return { dom, contentDOM };
+      return {
+        dom,
+        contentDOM,
+        update: (updatedNode) => {
+          if (updatedNode.type.name !== "toggleBlock") return false;
+          dom.setAttribute(
+            "data-open",
+            updatedNode.attrs.open ? "true" : "false"
+          );
+          return true;
+        },
+      };
     };
   },
 
