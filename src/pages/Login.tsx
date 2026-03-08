@@ -197,15 +197,15 @@ export default function Login() {
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // After others fade, zoom the secret piece in
+    // After others start flying out, zoom the secret piece
     setTimeout(() => {
       setPhase("zoomSecret");
-    }, 800);
+    }, 600);
 
     // Navigate once zoom fills screen
     setTimeout(() => {
       navigate("/");
-    }, 1800);
+    }, 1400);
   }, [phase, navigate]);
 
   return (
@@ -295,24 +295,24 @@ export default function Login() {
               opacity = 1;
             } else if (isSplitting && isSecret) {
               // Secret piece: stays in place, shadow grows, then zooms
-              tx = baseX;
-              ty = baseY;
               shadowFilter = "url(#piece-shadow-big)";
               if (phase === "zoomSecret") {
-                // Calculate zoom to fill the entire SVG from the piece's center
+                // Scale from piece center — transformOrigin handles centering
+                // Just translate so piece center ends up at SVG center
                 const pieceCenterX = baseX + pieceW / 2;
                 const pieceCenterY = baseY + pieceH / 2;
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
-                // Translate piece center to SVG center, then scale up
                 const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
                 tx = baseX + (svgCenterX - pieceCenterX);
                 ty = baseY + (svgCenterY - pieceCenterY);
                 scale = zoomScale;
-                transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease`;
+                transitionStyle = `transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)`;
                 opacity = 1;
               } else {
-                transitionStyle = `filter 0.4s ease, transform 0.3s ease`;
+                tx = baseX;
+                ty = baseY;
+                transitionStyle = `transform 0.3s ease`;
                 opacity = 1;
               }
             } else if (isSplitting) {
@@ -332,10 +332,10 @@ export default function Login() {
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
-                  transformOrigin: `${pieceW / 2}px ${pieceH / 2}px`,
+                  transformOrigin: `${baseX + pieceW / 2}px ${baseY + pieceH / 2}px`,
                   transition: transitionStyle,
                   opacity,
-                  willChange: isSplitting ? "transform, opacity" : "auto",
+                  willChange: phase !== "idle" ? "transform, opacity" : "auto",
                 }}
                 className={isSecret ? "cursor-pointer" : "cursor-default"}
                 onMouseEnter={() => setHoveredPiece(i)}
@@ -354,7 +354,7 @@ export default function Login() {
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                   filter={shadowFilter}
-                  className="transition-all duration-300"
+                  style={{ transition: "fill 0.2s ease" }}
                 />
                 {isTextArea && (
                   <text
