@@ -58,6 +58,7 @@ export default function NoteEditor({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [newTag, setNewTag] = useState("");
   const [showTagInput, setShowTagInput] = useState(false);
+  const [, forceUpdate] = useState(0);
 
   const editor = useEditor({
     extensions: [
