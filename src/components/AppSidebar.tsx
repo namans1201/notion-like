@@ -21,6 +21,7 @@ import {
   Check,
   X,
   StickyNote,
+  Lock,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState } from "react";
