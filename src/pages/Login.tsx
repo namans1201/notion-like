@@ -279,10 +279,10 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting) {
-              tx = baseX + exitX;
-              ty = baseY + exitY;
-              transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${exitDelay}s, opacity 0.6s ease ${exitDelay + 0.3}s`;
-              opacity = phase === "done" ? 0 : 1;
+              tx = baseX + entranceX;
+              ty = baseY + entranceY;
+              transitionStyle = `transform 1.2s cubic-bezier(0.7, 0, 1, 0.5) ${entranceDelay * 0.4}s, opacity 0.6s ease ${entranceDelay * 0.4}s`;
+              opacity = 0;
             }
 
             const clipId = `clip-${row}-${col}`;
