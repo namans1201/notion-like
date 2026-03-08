@@ -92,6 +92,9 @@ export default function NoteEditor({
     onUpdate: ({ editor }) => {
       onUpdate(note.id, { content: editor.getHTML() });
     },
+    onTransaction: () => {
+      forceUpdate((n) => n + 1);
+    },
     editorProps: {
       attributes: {
         class: "prose prose-neutral max-w-none focus:outline-none min-h-[60vh] px-1 py-2",
