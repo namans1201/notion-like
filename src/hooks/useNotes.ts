@@ -1,0 +1,134 @@
+import { useState, useEffect, useCallback } from "react";
+import type { Note, Folder } from "@/types/note";
+
+const NOTES_KEY = "notecraft-notes";
+const FOLDERS_KEY = "notecraft-folders";
+
+const generateId = () => crypto.randomUUID();
+
+const defaultFolders: Folder[] = [
+  { id: "ideas", name: "Ideas", color: "hsl(210 50% 75%)", createdAt: new Date().toISOString() },
+  { id: "drafts", name: "Drafts", color: "hsl(140 20% 70%)", createdAt: new Date().toISOString() },
+  { id: "archive", name: "Archive", color: "hsl(25 35% 60%)", createdAt: new Date().toISOString() },
+];
+
+const loadFromStorage = <T>(key: string, fallback: T): T => {
+  try {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+export function useNotes() {
+  const [notes, setNotes] = useState<Note[]>(() => loadFromStorage(NOTES_KEY, []));
+  const [folders, setFolders] = useState<Folder[]>(() => loadFromStorage(FOLDERS_KEY, defaultFolders));
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }, [notes]);
+
+  useEffect(() => {
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+  }, [folders]);
+
+  const createNote = useCallback((folderId: string | null = null) => {
+    const note: Note = {
+      id: generateId(),
+      title: "Untitled",
+      content: "",
+      folderId: folderId ?? activeFolderId,
+      tags: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pinned: false,
+    };
+    setNotes(prev => [note, ...prev]);
+    setActiveNoteId(note.id);
+    return note;
+  }, [activeFolderId]);
+
+  const updateNote = useCallback((id: string, updates: Partial<Note>) => {
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id ? { ...n, ...updates, updatedAt: new Date().toISOString() } : n
+      )
+    );
+  }, []);
+
+  const deleteNote = useCallback((id: string) => {
+    setNotes(prev => prev.filter(n => n.id !== id));
+    if (activeNoteId === id) setActiveNoteId(null);
+  }, [activeNoteId]);
+
+  const togglePin = useCallback((id: string) => {
+    setNotes(prev =>
+      prev.map(n => (n.id === id ? { ...n, pinned: !n.pinned } : n))
+    );
+  }, []);
+
+  const createFolder = useCallback((name: string) => {
+    const folder: Folder = {
+      id: generateId(),
+      name,
+      color: `hsl(${Math.floor(Math.random() * 360)} 30% 65%)`,
+      createdAt: new Date().toISOString(),
+    };
+    setFolders(prev => [...prev, folder]);
+    return folder;
+  }, []);
+
+  const deleteFolder = useCallback((id: string) => {
+    setFolders(prev => prev.filter(f => f.id !== id));
+    setNotes(prev => prev.map(n => (n.folderId === id ? { ...n, folderId: null } : n)));
+    if (activeFolderId === id) setActiveFolderId(null);
+  }, [activeFolderId]);
+
+  const renameFolder = useCallback((id: string, name: string) => {
+    setFolders(prev => prev.map(f => (f.id === id ? { ...f, name } : f)));
+  }, []);
+
+  const filteredNotes = notes
+    .filter(n => {
+      if (activeFolderId && n.folderId !== activeFolderId) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        return (
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          n.tags.some(t => t.toLowerCase().includes(q))
+        );
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+
+  const activeNote = notes.find(n => n.id === activeNoteId) ?? null;
+
+  return {
+    notes: filteredNotes,
+    allNotes: notes,
+    folders,
+    activeNote,
+    activeNoteId,
+    activeFolderId,
+    searchQuery,
+    setActiveNoteId,
+    setActiveFolderId,
+    setSearchQuery,
+    createNote,
+    updateNote,
+    deleteNote,
+    togglePin,
+    createFolder,
+    deleteFolder,
+    renameFolder,
+  };
+}
