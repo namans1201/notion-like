@@ -240,7 +240,7 @@ export default function Login() {
                 d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
                 fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
-                strokeWidth="1.2"
+                strokeWidth="2.5"
                 strokeLinejoin="round"
                 filter="url(#piece-shadow)"
                 className="transition-all duration-200"
