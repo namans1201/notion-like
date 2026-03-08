@@ -1,0 +1,17 @@
+export interface Note {
+  id: string;
+  title: string;
+  content: string; // HTML from tiptap
+  folderId: string | null;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+  pinned: boolean;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  color: string;
+  createdAt: string;
+}
