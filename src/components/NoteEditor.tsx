@@ -400,7 +400,7 @@ export default function NoteEditor({
       </div>
 
       {/* Editor with Bubble Menu */}
-      <div className="flex-1 overflow-y-auto px-8 py-4">
+      <div className="flex-1 overflow-y-auto px-8 py-4 tiptap-editor-wrapper">
         <BubbleToolbar editor={editor} />
         <EditorContent editor={editor} />
       </div>
