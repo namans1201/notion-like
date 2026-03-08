@@ -76,7 +76,7 @@ export default function NoteEditor({
       TableRow,
       TableCell,
       TableHeader,
-      CodeBlockLowlight.configure({ lowlight }),
+      createCodeBlockWithLanguage(lowlight),
       CharacterCount,
       Color,
       TextStyle,
