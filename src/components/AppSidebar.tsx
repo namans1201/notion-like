@@ -205,7 +205,7 @@ export default function AppSidebar({
           >
             <FileText className="w-4 h-4" />
             <span className="group-data-[collapsible=icon]:hidden">
-              Unfiled Notes
+              All Notes
               <span className="ml-1 text-xs text-muted-foreground">({allNotesCount})</span>
             </span>
           </button>
