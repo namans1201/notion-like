@@ -2,8 +2,9 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
 import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText, Moon, Sun } from "lucide-react";
+import { StickyNote, FileText, Moon, Sun, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const Index = () => {
   const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
