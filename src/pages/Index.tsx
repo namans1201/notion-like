@@ -2,10 +2,12 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
 import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText, Moon, Sun } from "lucide-react";
+import { StickyNote, FileText, Moon, Sun, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const Index = () => {
+  const navigate = useNavigate();
   const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
 
   useEffect(() => {
@@ -67,6 +69,16 @@ const Index = () => {
               title={dark ? "Light mode" : "Dark mode"}
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
+              onClick={() => {
+                localStorage.removeItem("notecraft-auth");
+                navigate("/login");
+              }}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="Lock & logout"
+            >
+              <Lock className="w-4 h-4" />
             </button>
           </header>
 
