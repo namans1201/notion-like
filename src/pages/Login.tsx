@@ -159,8 +159,10 @@ function puzzlePiecePath(
   return parts.join(" ");
 }
 
-// The secret piece is at row 3, col 3 — touching the "N" in NoteCraft
-const SECRET_PIECE = 3 * 12 + 3; // = 39
+// Secret piece at row 3, col 3 — overlaps the "N" in NoteCraft
+const SECRET_ROW = 3;
+const SECRET_COL = 3;
+const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -178,101 +180,112 @@ export default function Login() {
   const svgW = cols * pieceW + pad * 2;
   const svgH = rows * pieceH + pad * 2;
 
-  const centerX = svgW / 2;
-  const centerY = svgH / 2;
+  const centerX = cols / 2;
+  const centerY = rows / 2;
 
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || phase !== "idle") return;
-    
+
     // Phase 1: fade the title
     setPhase("fadeTitle");
-    
-    // Phase 2: split pieces apart
-    setTimeout(() => setPhase("splitPieces"), 400);
-    
-    // Phase 3: navigate
+
+    // Phase 2: split pieces outward
+    setTimeout(() => setPhase("splitPieces"), 500);
+
+    // Phase 3: navigate after pieces fly out
     setTimeout(() => {
       setPhase("done");
       localStorage.setItem("notecraft-auth", "true");
       navigate("/");
-    }, 1400);
+    }, 1800);
   }, [phase, navigate]);
-
-  const getPieceTransform = (row: number, col: number) => {
-    if (phase !== "splitPieces" && phase !== "done") return "";
-    
-    const px = pad + col * pieceW + pieceW / 2;
-    const py = pad + row * pieceH + pieceH / 2;
-    
-    const dx = (px - centerX) * 2.5;
-    const dy = (py - centerY) * 2.5;
-    
-    return `translate(${dx}, ${dy})`;
-  };
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-secondary">
-      <svg
-        viewBox={`0 0 ${svgW} ${svgH}`}
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full"
+      <div
+        className="absolute inset-0"
+        style={{
+          transition: phase === "done" ? "opacity 0.4s ease" : "none",
+          opacity: phase === "done" ? 0 : 1,
+        }}
       >
-        <defs>
-          <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
-          </filter>
-        </defs>
-        {Array.from({ length: rows * cols }).map((_, i) => {
-          const row = Math.floor(i / cols);
-          const col = i % cols;
-          const isSecret = i === SECRET_PIECE;
-          const isHovered = hoveredPiece === i;
+        <svg
+          viewBox={`0 0 ${svgW} ${svgH}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 w-full h-full"
+          style={{ overflow: "visible" }}
+        >
+          <defs>
+            <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
+            </filter>
+          </defs>
+          {Array.from({ length: rows * cols }).map((_, i) => {
+            const row = Math.floor(i / cols);
+            const col = i % cols;
+            const isSecret = i === SECRET_PIECE;
+            const isHovered = hoveredPiece === i;
 
-          const top = connectors.horizontal[row][col];
-          const right = connectors.vertical[row][col + 1];
-          const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
-          const left = (connectors.vertical[row][col] * -1) as Edge;
+            const top = connectors.horizontal[row][col];
+            const right = connectors.vertical[row][col + 1];
+            const bottom = (connectors.horizontal[row + 1][col] * -1) as Edge;
+            const left = (connectors.vertical[row][col] * -1) as Edge;
 
-          const extraTransform = getPieceTransform(row, col);
+            // Calculate explosion offset for split phase
+            const dx = col - centerX;
+            const dy = row - centerY;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const magnitude = 800;
+            const offsetX = (dx / dist) * magnitude;
+            const offsetY = (dy / dist) * magnitude;
+            const delay = dist * 0.04;
 
-          return (
-            <g
-              key={i}
-              transform={`translate(${pad + col * pieceW}, ${pad + row * pieceH})`}
-              style={{
-                transition: phase === "splitPieces" || phase === "done"
-                  ? `transform 0.9s cubic-bezier(0.4, 0, 0.2, 1) ${(Math.abs(row - 3) + Math.abs(col - 5)) * 0.03}s, opacity 0.7s ease ${0.3 + (Math.abs(row - 3) + Math.abs(col - 5)) * 0.03}s`
-                  : "none",
-                transform: extraTransform
-                  ? `translate(${pad + col * pieceW}px, ${pad + row * pieceH}px) ${extraTransform}`
-                  : undefined,
-                opacity: phase === "done" ? 0 : 1,
-              }}
-              className={isSecret ? "cursor-pointer" : "cursor-default"}
-              onMouseEnter={() => setHoveredPiece(i)}
-              onMouseLeave={() => setHoveredPiece(null)}
-              onClick={() => handlePieceClick(i)}
-            >
-              <path
-                d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
-                stroke="hsl(0 0% 75%)"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-                filter="url(#piece-shadow)"
-                className="transition-colors duration-200"
-              />
-            </g>
-          );
-        })}
-      </svg>
+            const baseX = pad + col * pieceW;
+            const baseY = pad + row * pieceH;
+
+            const isSplitting = phase === "splitPieces" || phase === "done";
+            const tx = isSplitting ? baseX + offsetX : baseX;
+            const ty = isSplitting ? baseY + offsetY : baseY;
+
+            return (
+              <g
+                key={i}
+                style={{
+                  transform: `translate(${tx}px, ${ty}px)`,
+                  transition: isSplitting
+                    ? `transform 1s cubic-bezier(0.4, 0, 0.2, 1) ${delay}s, opacity 0.6s ease ${delay + 0.3}s`
+                    : "none",
+                  opacity: phase === "done" ? 0 : 1,
+                }}
+                className={isSecret ? "cursor-pointer" : "cursor-default"}
+                onMouseEnter={() => setHoveredPiece(i)}
+                onMouseLeave={() => setHoveredPiece(null)}
+                onClick={() => handlePieceClick(i)}
+              >
+                <path
+                  d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
+                  fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                  stroke="hsl(0 0% 75%)"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  filter="url(#piece-shadow)"
+                  className="transition-colors duration-200"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
 
       <div
         className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-500 ease-out ${
           phase !== "idle" ? "opacity-0 scale-110" : "opacity-100"
         }`}
       >
-        <h2 className="text-xl font-serif font-bold text-foreground" style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}>
+        <h2
+          className="font-serif font-bold text-foreground"
+          style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}
+        >
           NoteCraft
         </h2>
       </div>
