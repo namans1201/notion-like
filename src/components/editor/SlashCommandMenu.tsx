@@ -84,7 +84,7 @@ const commands: CommandItem[] = [
     title: "Table",
     description: "Insert a table",
     icon: <Table className="w-4 h-4" />,
-    command: (editor, range) => editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+    command: (editor, range) => (editor.chain().focus().deleteRange(range) as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
   },
   {
     title: "Divider",
