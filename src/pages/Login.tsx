@@ -251,21 +251,27 @@ export default function Login() {
             const baseX = pad + col * pieceW;
             const baseY = pad + row * pieceH;
 
+            // Entrance animation values
             const entranceMagnitude = 900;
             const entranceX = (dx / dist) * entranceMagnitude;
             const entranceY = (dy / dist) * entranceMagnitude;
             const entranceDelay = (Math.max(dist, 0.5)) * 0.12;
 
-            const exitMagnitude = 800;
-            const exitX = (dx / dist) * exitMagnitude;
-            const exitY = (dy / dist) * exitMagnitude;
-            const exitDelay = dist * 0.04;
+            // Exit: pull outward with rotation and dissolve
+            const exitMagnitude = 500;
+            const exitOffX = (dx / dist) * exitMagnitude;
+            const exitOffY = (dy / dist) * exitMagnitude;
+            // Seeded rotation: each piece gets a consistent slight rotation
+            const rotAngle = ((seededRandom(i * 53 + 7) - 0.5) * 30); // -15° to +15°
+            const exitStagger = dist * 0.03; // 20-40ms feel per ring
 
             const isAssembling = phase === "assembling";
             const isSplitting = phase === "splitPieces" || phase === "done";
 
             let tx = baseX;
             let ty = baseY;
+            let rotation = 0;
+            let scale = 1;
             let transitionStyle = "none";
             let opacity = 1;
 
@@ -279,9 +285,11 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting) {
-              tx = baseX + entranceX;
-              ty = baseY + entranceY;
-              transitionStyle = `transform 1.2s cubic-bezier(0.7, 0, 1, 0.5) ${entranceDelay * 0.4}s, opacity 0.6s ease ${entranceDelay * 0.4}s`;
+              tx = baseX + exitOffX;
+              ty = baseY + exitOffY;
+              rotation = rotAngle;
+              scale = 0.3;
+              transitionStyle = `transform 550ms cubic-bezier(0.22, 1, 0.36, 1) ${exitStagger}s, opacity 400ms ease-out ${exitStagger + 0.1}s`;
               opacity = 0;
             }
 
@@ -292,9 +300,11 @@ export default function Login() {
               <g
                 key={i}
                 style={{
-                  transform: `translate(${tx}px, ${ty}px)`,
+                  transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
+                  transformOrigin: `${pieceW / 2}px ${pieceH / 2}px`,
                   transition: transitionStyle,
                   opacity,
+                  willChange: isSplitting ? "transform, opacity" : "auto",
                 }}
                 className={isSecret ? "cursor-pointer" : "cursor-default"}
                 onMouseEnter={() => setHoveredPiece(i)}
