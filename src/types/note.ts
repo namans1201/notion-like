@@ -8,6 +8,8 @@ export interface Note {
   updatedAt: string;
   pinned: boolean;
   locked: boolean;
+  deleted?: boolean;
+  deletedAt?: string;
 }
 
 export interface Folder {
@@ -15,4 +17,6 @@ export interface Folder {
   name: string;
   color: string;
   createdAt: string;
+  deleted?: boolean;
+  deletedAt?: string;
 }

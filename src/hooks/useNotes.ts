@@ -27,6 +27,7 @@ export function useNotes() {
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showTrash, setShowTrash] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
@@ -61,8 +62,13 @@ export function useNotes() {
     );
   }, []);
 
+  // Soft delete note
   const deleteNote = useCallback((id: string) => {
-    setNotes(prev => prev.filter(n => n.id !== id));
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id ? { ...n, deleted: true, deletedAt: new Date().toISOString() } : n
+      )
+    );
     if (activeNoteId === id) setActiveNoteId(null);
   }, [activeNoteId]);
 
@@ -89,9 +95,17 @@ export function useNotes() {
     return folder;
   }, []);
 
+  // Soft delete folder — also soft-delete its notes
   const deleteFolder = useCallback((id: string) => {
-    setFolders(prev => prev.filter(f => f.id !== id));
-    setNotes(prev => prev.map(n => (n.folderId === id ? { ...n, folderId: null } : n)));
+    const now = new Date().toISOString();
+    setFolders(prev =>
+      prev.map(f => (f.id === id ? { ...f, deleted: true, deletedAt: now } : f))
+    );
+    setNotes(prev =>
+      prev.map(n =>
+        n.folderId === id && !n.deleted ? { ...n, deleted: true, deletedAt: now } : n
+      )
+    );
     if (activeFolderId === id) setActiveFolderId(null);
   }, [activeFolderId]);
 
@@ -103,7 +117,68 @@ export function useNotes() {
     setFolders(prev => prev.map(f => (f.id === id ? { ...f, color } : f)));
   }, []);
 
-  const filteredNotes = notes
+  // Trash operations
+  const restoreNote = useCallback((id: string) => {
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
+    // If note belongs to a deleted folder, restore that folder too
+    if (note.folderId) {
+      setFolders(prev =>
+        prev.map(f =>
+          f.id === note.folderId && f.deleted
+            ? { ...f, deleted: false, deletedAt: undefined }
+            : f
+        )
+      );
+    }
+    setNotes(prev =>
+      prev.map(n =>
+        n.id === id ? { ...n, deleted: false, deletedAt: undefined } : n
+      )
+    );
+  }, [notes]);
+
+  const restoreFolder = useCallback((id: string) => {
+    // Restore folder and all its notes
+    setFolders(prev =>
+      prev.map(f =>
+        f.id === id ? { ...f, deleted: false, deletedAt: undefined } : f
+      )
+    );
+    setNotes(prev =>
+      prev.map(n =>
+        n.folderId === id && n.deleted
+          ? { ...n, deleted: false, deletedAt: undefined }
+          : n
+      )
+    );
+  }, []);
+
+  const permanentlyDeleteNote = useCallback((id: string) => {
+    setNotes(prev => prev.filter(n => n.id !== id));
+  }, []);
+
+  const permanentlyDeleteFolder = useCallback((id: string) => {
+    // Permanently delete folder and its trashed notes
+    setFolders(prev => prev.filter(f => f.id !== id));
+    setNotes(prev => prev.filter(n => !(n.folderId === id && n.deleted)));
+  }, []);
+
+  const emptyTrash = useCallback(() => {
+    const deletedFolderIds = new Set(folders.filter(f => f.deleted).map(f => f.id));
+    setNotes(prev => prev.filter(n => !n.deleted));
+    setFolders(prev => prev.filter(f => !f.deleted));
+  }, [folders]);
+
+  // Active (non-deleted) items
+  const activeNotes = notes.filter(n => !n.deleted);
+  const activeFolders = folders.filter(f => !f.deleted);
+
+  // Trash items
+  const trashedNotes = notes.filter(n => n.deleted);
+  const trashedFolders = folders.filter(f => f.deleted);
+
+  const filteredNotes = activeNotes
     .filter(n => {
       if (activeFolderId && n.folderId !== activeFolderId) return false;
       if (searchQuery) {
@@ -121,19 +196,23 @@ export function useNotes() {
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
-  const activeNote = notes.find(n => n.id === activeNoteId) ?? null;
+  const activeNoteObj = notes.find(n => n.id === activeNoteId) ?? null;
 
   return {
     notes: filteredNotes,
-    allNotes: notes,
-    folders,
-    activeNote,
+    allNotes: activeNotes,
+    folders: activeFolders,
+    activeNote: activeNoteObj,
     activeNoteId,
     activeFolderId,
     searchQuery,
+    showTrash,
+    trashedNotes,
+    trashedFolders,
     setActiveNoteId,
     setActiveFolderId,
     setSearchQuery,
+    setShowTrash,
     createNote,
     updateNote,
     deleteNote,
@@ -143,5 +222,10 @@ export function useNotes() {
     deleteFolder,
     renameFolder,
     changeFolderColor,
+    restoreNote,
+    restoreFolder,
+    permanentlyDeleteNote,
+    permanentlyDeleteFolder,
+    emptyTrash,
   };
 }
