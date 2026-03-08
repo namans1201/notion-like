@@ -74,28 +74,31 @@ export const ToggleBlock = Node.create({
         }
       });
 
-      const titleEl = document.createElement("span");
-      titleEl.classList.add("toggle-title");
-      titleEl.contentEditable = "true";
-      titleEl.textContent = node.attrs.title || "Toggle";
-      titleEl.addEventListener("input", () => {
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.classList.add("toggle-title-input");
+      titleInput.value = node.attrs.title || "Toggle";
+      titleInput.setAttribute("aria-label", "Toggle title");
+      titleInput.addEventListener("input", () => {
         const pos = getPos();
         if (typeof pos === "number") {
           editor.commands.command(({ tr }) => {
-            tr.setNodeAttribute(pos, "title", titleEl.textContent || "");
+            tr.setNodeAttribute(pos, "title", titleInput.value);
             return true;
           });
         }
       });
-      titleEl.addEventListener("keydown", (e) => {
+      titleInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          titleEl.blur();
+          titleInput.blur();
         }
-        // Stop TipTap from handling these keys
         e.stopPropagation();
       });
-      titleEl.addEventListener("mousedown", (e) => {
+      titleInput.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+      });
+      titleInput.addEventListener("click", (e) => {
         e.stopPropagation();
       });
 
