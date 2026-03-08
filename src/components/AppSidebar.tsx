@@ -23,7 +23,7 @@ import {
   Palette,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import appIcon from "@/assets/app-icon.png";
 
 const FOLDER_COLORS = [
@@ -62,6 +62,7 @@ interface AppSidebarProps {
   onChangeFolderColor: (id: string, color: string) => void;
   onShowTrash: (show: boolean) => void;
   onGoHome: () => void;
+  onMoveNote: (noteId: string, folderId: string | null) => void;
 }
 
 export default function AppSidebar({
@@ -85,12 +86,31 @@ export default function AppSidebar({
   onChangeFolderColor,
   onShowTrash,
   onGoHome,
+  onMoveNote,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [colorPickerFolderId, setColorPickerFolderId] = useState<string | null>(null);
+  const [dragOverTarget, setDragOverTarget] = useState<string | null>(null);
+
+  const handleDragStart = useCallback((e: React.DragEvent, noteId: string) => {
+    e.dataTransfer.setData("text/plain", noteId);
+    e.dataTransfer.effectAllowed = "move";
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, folderId: string | null) => {
+    e.preventDefault();
+    const noteId = e.dataTransfer.getData("text/plain");
+    if (noteId) onMoveNote(noteId, folderId);
+    setDragOverTarget(null);
+  }, [onMoveNote]);
 
   const handleCreateFolder = () => {
     if (newFolderName.trim()) {
@@ -170,8 +190,10 @@ export default function AppSidebar({
               {notes.map((note) => (
                 <SidebarMenuItem key={note.id}>
                   <SidebarMenuButton
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, note.id)}
                     onClick={() => { onShowTrash(false); onSelectNote(note.id); }}
-                    className={`flex-col items-start h-auto py-2.5 ${
+                    className={`flex-col items-start h-auto py-2.5 cursor-grab active:cursor-grabbing ${
                       activeNoteId === note.id && !showTrash ? "bg-muted text-foreground" : ""
                     }`}
                   >
@@ -195,14 +217,22 @@ export default function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Unfiled Notes — between Notes and Folders */}
-        <div className="px-4 group-data-[collapsible=icon]:px-2">
+        {/* All Notes — drop target to remove from folder */}
+        <div
+          className="px-4 group-data-[collapsible=icon]:px-2"
+          onDragOver={handleDragOver}
+          onDragEnter={() => setDragOverTarget("__allnotes__")}
+          onDragLeave={() => setDragOverTarget(null)}
+          onDrop={(e) => handleDrop(e, null)}
+        >
           <button
             onClick={() => { onShowTrash(false); onSelectFolder(null); }}
             className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
-              activeFolderId === null && !isHome && !showTrash
-                ? "bg-muted text-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              dragOverTarget === "__allnotes__"
+                ? "bg-primary/10 ring-2 ring-primary/50"
+                : activeFolderId === null && !isHome && !showTrash
+                  ? "bg-muted text-foreground font-medium"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -228,7 +258,13 @@ export default function AppSidebar({
             <SidebarMenu>
 
               {folders.map((folder) => (
-                <SidebarMenuItem key={folder.id}>
+                <SidebarMenuItem
+                  key={folder.id}
+                  onDragOver={handleDragOver}
+                  onDragEnter={() => setDragOverTarget(folder.id)}
+                  onDragLeave={() => setDragOverTarget(null)}
+                  onDrop={(e) => handleDrop(e, folder.id)}
+                >
                   {editingFolderId === folder.id ? (
                     <div className="flex items-center gap-1 px-2 py-1 group-data-[collapsible=icon]:hidden min-w-0">
                       <input
@@ -249,7 +285,13 @@ export default function AppSidebar({
                     <>
                       <SidebarMenuButton
                         onClick={() => { onShowTrash(false); onSelectFolder(folder.id); }}
-                        className={`group/folder ${activeFolderId === folder.id && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
+                        className={`group/folder transition-all ${
+                          dragOverTarget === folder.id
+                            ? "bg-primary/10 ring-2 ring-primary/50"
+                            : activeFolderId === folder.id && !showTrash
+                              ? "bg-muted text-foreground font-medium"
+                              : ""
+                        }`}
                       >
                         <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
                         <span className="flex-1 group-data-[collapsible=icon]:hidden">

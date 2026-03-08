@@ -55,6 +55,7 @@ const Index = () => {
     permanentlyDeleteNote,
     permanentlyDeleteFolder,
     emptyTrash,
+    moveNote,
   } = useNotes();
 
   const handleSelectNote = useCallback((id: string) => {
@@ -124,6 +125,7 @@ const Index = () => {
           onChangeFolderColor={changeFolderColor}
           onShowTrash={setShowTrash}
           onGoHome={goHome}
+          onMoveNote={moveNote}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
