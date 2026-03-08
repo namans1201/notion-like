@@ -172,6 +172,9 @@ export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onTo
         <ToolbarButton title={note.pinned ? "Unpin" : "Pin"} onClick={() => onTogglePin(note.id)} active={note.pinned}>
           {note.pinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
         </ToolbarButton>
+        <ToolbarButton title={note.locked ? "Unlock note" : "Lock note"} onClick={() => onToggleLock(note.id)} active={note.locked}>
+          {note.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+        </ToolbarButton>
         <ToolbarButton title="Delete" onClick={() => onDelete(note.id)}>
           <Trash2 className="w-4 h-4 text-destructive" />
         </ToolbarButton>
