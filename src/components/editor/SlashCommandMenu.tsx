@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
 import { Editor, Range, Extension } from "@tiptap/core";
+import { createRoot, Root } from "react-dom/client";
 import Suggestion from "@tiptap/suggestion";
 import {
   Heading1, Heading2, Heading3, List, ListOrdered, CheckSquare,
@@ -182,14 +183,12 @@ export const SlashCommands = Extension.create({
             destroy: () => void;
           } | null = null;
           let container: HTMLDivElement | null = null;
-          let reactRoot: any = null;
+          let reactRoot: Root | null = null;
 
           return {
             onStart: (props: any) => {
               container = document.createElement("div");
               document.body.appendChild(container);
-
-              const { createRoot } = require("react-dom/client");
               reactRoot = createRoot(container);
               reactRoot.render(
                 <CommandList
@@ -200,7 +199,7 @@ export const SlashCommands = Extension.create({
               );
             },
             onUpdate: (props: any) => {
-              if (reactRoot && container) {
+              if (reactRoot) {
                 reactRoot.render(
                   <CommandList
                     items={props.items}
@@ -214,6 +213,8 @@ export const SlashCommands = Extension.create({
               if (props.event.key === "Escape") {
                 if (reactRoot) reactRoot.unmount();
                 if (container) container.remove();
+                reactRoot = null;
+                container = null;
                 return true;
               }
               return ["ArrowUp", "ArrowDown", "Enter"].includes(props.event.key);
@@ -221,6 +222,8 @@ export const SlashCommands = Extension.create({
             onExit: () => {
               if (reactRoot) reactRoot.unmount();
               if (container) container.remove();
+              reactRoot = null;
+              container = null;
             },
           };
         },
