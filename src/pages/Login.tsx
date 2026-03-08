@@ -164,11 +164,24 @@ const SECRET_ROW = 2;
 const SECRET_COL = 4;
 const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 
+// Hidden loose piece — camouflaged on row 4, col 8
+const HIDDEN_ROW = 4;
+const HIDDEN_COL = 8;
+
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
   const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "focusSecret" | "zoomSecret" | "done">("assembling");
   const [assembled, setAssembled] = useState(false);
+
+  // Loose piece drag state
+  const [keyPlaced, setKeyPlaced] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
+  const svgRef = useCallback((node: SVGSVGElement | null) => {
+    svgElRef.current = node;
+  }, []);
+  const svgElRef = useRef<SVGSVGElement | null>(null);
 
   // Entrance: pieces fly in and assemble
   useEffect(() => {
@@ -191,19 +204,83 @@ export default function Login() {
   const centerX = cols / 2;
   const centerY = rows / 2;
 
+  // The secret piece shape (for the loose key piece)
+  const secretEdges = useMemo(() => {
+    const top = connectors.horizontal[SECRET_ROW][SECRET_COL];
+    const right = connectors.vertical[SECRET_ROW][SECRET_COL + 1];
+    const bottom = (connectors.horizontal[SECRET_ROW + 1][SECRET_COL] * -1) as Edge;
+    const left = (connectors.vertical[SECRET_ROW][SECRET_COL] * -1) as Edge;
+    return { top, right, bottom, left };
+  }, [connectors]);
+
+  const secretPiecePath = useMemo(
+    () => puzzlePiecePath(pieceW, pieceH, secretEdges),
+    [pieceW, pieceH, secretEdges]
+  );
+
+  // Convert screen coords to SVG coords
+  const screenToSvg = useCallback((clientX: number, clientY: number) => {
+    const svg = svgElRef.current;
+    if (!svg) return { x: 0, y: 0 };
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const svgPt = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+    return { x: svgPt.x, y: svgPt.y };
+  }, []);
+
+  // Loose piece resting position (on top of the camouflage piece)
+  const looseRestX = pad + HIDDEN_COL * pieceW;
+  const looseRestY = pad + HIDDEN_ROW * pieceH;
+
+  // Secret piece position
+  const secretBaseX = pad + SECRET_COL * pieceW;
+  const secretBaseY = pad + SECRET_ROW * pieceH;
+
+  const handleLoosePointerDown = useCallback((e: React.PointerEvent) => {
+    if (keyPlaced || phase !== "idle") return;
+    e.preventDefault();
+    e.stopPropagation();
+    (e.target as Element).setPointerCapture(e.pointerId);
+    const svgPt = screenToSvg(e.clientX, e.clientY);
+    setDragging(true);
+    setDragPos({ x: svgPt.x - pieceW / 2, y: svgPt.y - pieceH / 2 });
+  }, [keyPlaced, phase, screenToSvg, pieceW, pieceH]);
+
+  const handleLoosePointerMove = useCallback((e: React.PointerEvent) => {
+    if (!dragging) return;
+    const svgPt = screenToSvg(e.clientX, e.clientY);
+    setDragPos({ x: svgPt.x - pieceW / 2, y: svgPt.y - pieceH / 2 });
+  }, [dragging, screenToSvg, pieceW, pieceH]);
+
+  const handleLoosePointerUp = useCallback((e: React.PointerEvent) => {
+    if (!dragging || !dragPos) return;
+    setDragging(false);
+
+    // Check if dropped close enough to the secret piece
+    const dx = (dragPos.x + pieceW / 2) - (secretBaseX + pieceW / 2);
+    const dy = (dragPos.y + pieceH / 2) - (secretBaseY + pieceH / 2);
+    const snapDist = pieceW * 0.6;
+
+    if (Math.abs(dx) < snapDist && Math.abs(dy) < snapDist) {
+      // Snap into place!
+      setKeyPlaced(true);
+      setDragPos({ x: secretBaseX, y: secretBaseY });
+    } else {
+      // Return to hiding spot
+      setDragPos(null);
+    }
+  }, [dragging, dragPos, secretBaseX, secretBaseY, pieceW, pieceH]);
+
   const handlePieceClick = useCallback((index: number) => {
-    if (index !== SECRET_PIECE || phase !== "idle") return;
+    if (index !== SECRET_PIECE || phase !== "idle" || !keyPlaced) return;
 
     localStorage.setItem("notecraft-auth", "true");
-    // Phase 1: pieces shatter and fall
     setPhase("splitPieces");
-    // Phase 2: dramatic pause, then secret lifts with bold shadow
     setTimeout(() => setPhase("focusSecret"), 1100);
-    // Phase 3: secret zooms to fill screen
     setTimeout(() => setPhase("zoomSecret"), 1900);
-    // Navigate after zoom completes
     setTimeout(() => navigate("/"), 3100);
-  }, [phase, navigate]);
+  }, [phase, navigate, keyPlaced]);
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-secondary">
