@@ -203,7 +203,7 @@ export default function Login() {
   };
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
+    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_88%)]">
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
 
       <svg
@@ -243,7 +243,7 @@ export default function Login() {
             >
               <path
                 d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                fill={isHovered ? "hsl(0 0% 98%)" : "hsl(0 0% 96%)"}
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
