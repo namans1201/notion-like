@@ -315,15 +315,14 @@ export default function Login() {
                 transitionStyle = `transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)`;
                 opacity = 1;
               } else if (phase === "zoomSecret") {
-                // Zoom to center and fill screen
-                const pieceCenterX = baseX + pieceW / 2;
-                const pieceCenterY = baseY + pieceH / 2;
+                // Move piece so its center is exactly at SVG center, then scale
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
                 const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
                 shadowFilter = "url(#piece-shadow-big)";
-                tx = baseX + (svgCenterX - pieceCenterX);
-                ty = baseY + (svgCenterY - pieceCenterY);
+                // Place top-left so that piece center lands on SVG center
+                tx = svgCenterX - pieceW / 2;
+                ty = svgCenterY - pieceH / 2;
                 scale = zoomScale;
                 transitionStyle = `transform 0.9s cubic-bezier(0.25, 0, 0.2, 1)`;
                 opacity = 1;
