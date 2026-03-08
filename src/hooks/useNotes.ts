@@ -268,10 +268,14 @@ export function useNotes() {
   // Filtered notes based on current view
   const filteredNotes = activeNotes
     .filter(n => {
+      // Starred filter
+      if (showStarred && !n.starred) return false;
+      // Tag filter
+      if (filterTag && !n.tags.includes(filterTag)) return false;
+
       if (isHome || activeFolderId === "__all__") {
         // Show all notes
       } else if (activeFolderId === "__unfiled__") {
-        // Only notes without a folder (Uncategorized)
         if (n.folderId) return false;
       } else if (activeFolderId) {
         if (n.folderId !== activeFolderId) return false;
@@ -291,6 +295,9 @@ export function useNotes() {
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
+  // All unique tags across notes
+  const allTags = Array.from(new Set(activeNotes.flatMap(n => n.tags))).sort();
+
   const activeNoteObj = notes.find(n => n.id === activeNoteId) ?? null;
 
   return {
@@ -304,18 +311,27 @@ export function useNotes() {
     searchQuery,
     showTrash,
     isHome,
+    showStarred,
+    filterTag,
+    allTags,
     trashedNotes,
     trashedFolders,
     setActiveNoteId,
     setActiveFolderId: selectFolder,
     setSearchQuery,
     setShowTrash,
+    setShowStarred,
+    setFilterTag,
     goHome,
     createNote,
+    createNoteFromTemplate,
     updateNote,
     deleteNote,
     togglePin,
     toggleLock,
+    toggleStar,
+    addTag,
+    removeTag,
     createFolder,
     deleteFolder,
     renameFolder,
