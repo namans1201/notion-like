@@ -81,6 +81,9 @@ export default function NoteEditor({
       SlashCommands,
       Callout,
       ToggleBlock,
+      GlobalDragHandle.configure({
+        dragHandleWidth: 24,
+      }),
     ],
     content: note.content,
     onUpdate: ({ editor }) => {
