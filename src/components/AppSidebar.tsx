@@ -49,6 +49,8 @@ interface AppSidebarProps {
   activeFolderId: string | null;
   searchQuery: string;
   allNotesCount: number;
+  showTrash: boolean;
+  trashCount: number;
   onSelectNote: (id: string) => void;
   onSelectFolder: (id: string | null) => void;
   onSearch: (query: string) => void;
@@ -57,6 +59,7 @@ interface AppSidebarProps {
   onDeleteFolder: (id: string) => void;
   onRenameFolder: (id: string, name: string) => void;
   onChangeFolderColor: (id: string, color: string) => void;
+  onShowTrash: (show: boolean) => void;
 }
 
 export default function AppSidebar({
@@ -66,6 +69,8 @@ export default function AppSidebar({
   activeFolderId,
   searchQuery,
   allNotesCount,
+  showTrash,
+  trashCount,
   onSelectNote,
   onSelectFolder,
   onSearch,
@@ -74,6 +79,7 @@ export default function AppSidebar({
   onDeleteFolder,
   onRenameFolder,
   onChangeFolderColor,
+  onShowTrash,
 }: AppSidebarProps) {
   const [newFolderName, setNewFolderName] = useState("");
   const [isCreatingFolder, setIsCreatingFolder] = useState(false);
@@ -137,6 +143,44 @@ export default function AppSidebar({
           </button>
         </div>
 
+        {/* Notes List — now ABOVE folders */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Notes</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {notes.length === 0 && (
+                <p className="px-4 py-8 text-sm text-muted-foreground text-center group-data-[collapsible=icon]:hidden">
+                  {searchQuery ? "No matching notes" : "No notes yet. Create one!"}
+                </p>
+              )}
+              {notes.map((note) => (
+                <SidebarMenuItem key={note.id}>
+                  <SidebarMenuButton
+                    onClick={() => { onShowTrash(false); onSelectNote(note.id); }}
+                    className={`flex-col items-start h-auto py-2.5 ${
+                      activeNoteId === note.id && !showTrash ? "bg-muted text-foreground" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 w-full">
+                      {note.pinned && <Pin className="w-3 h-3 text-accent flex-shrink-0" />}
+                      {note.locked && <Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" />}
+                      <span className="font-medium text-sm break-words line-clamp-2 group-data-[collapsible=icon]:hidden">
+                        {note.title || "Untitled"}
+                      </span>
+                      <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
+                    </div>
+                    {!note.locked && (
+                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full group-data-[collapsible=icon]:hidden">
+                        {stripHtml(note.content).slice(0, 80) || "Empty note"}
+                      </p>
+                    )}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
         {/* Folders */}
         <SidebarGroup>
           <div className="flex items-center justify-between px-2">
@@ -153,8 +197,8 @@ export default function AppSidebar({
               {/* All Notes */}
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  onClick={() => onSelectFolder(null)}
-                  className={`${!activeFolderId ? "bg-muted text-foreground font-medium" : ""}`}
+                  onClick={() => { onShowTrash(false); onSelectFolder(null); }}
+                  className={`${!activeFolderId && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
                 >
                   <FileText className="w-4 h-4" />
                   <span className="group-data-[collapsible=icon]:hidden">
@@ -185,8 +229,8 @@ export default function AppSidebar({
                   ) : (
                     <>
                       <SidebarMenuButton
-                        onClick={() => onSelectFolder(folder.id)}
-                        className={`group/folder ${activeFolderId === folder.id ? "bg-muted text-foreground font-medium" : ""}`}
+                        onClick={() => { onShowTrash(false); onSelectFolder(folder.id); }}
+                        className={`group/folder ${activeFolderId === folder.id && !showTrash ? "bg-muted text-foreground font-medium" : ""}`}
                       >
                         <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
                         <span className="flex-1 group-data-[collapsible=icon]:hidden">{folder.name}</span>
@@ -264,48 +308,25 @@ export default function AppSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {/* Notes List */}
-        <SidebarGroup>
-          <SidebarGroupLabel>Notes</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {notes.length === 0 && (
-                <p className="px-4 py-8 text-sm text-muted-foreground text-center group-data-[collapsible=icon]:hidden">
-                  {searchQuery ? "No matching notes" : "No notes yet. Create one!"}
-                </p>
-              )}
-              {notes.map((note) => (
-                <SidebarMenuItem key={note.id}>
-                  <SidebarMenuButton
-                    onClick={() => onSelectNote(note.id)}
-                    className={`flex-col items-start h-auto py-2.5 ${
-                      activeNoteId === note.id ? "bg-muted text-foreground" : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 w-full">
-                      {note.pinned && <Pin className="w-3 h-3 text-accent flex-shrink-0" />}
-                      {note.locked && <Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" />}
-                      <span className="font-medium text-sm break-words line-clamp-2 group-data-[collapsible=icon]:hidden">
-                        {note.title || "Untitled"}
-                      </span>
-                      <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
-                    </div>
-                    {!note.locked && (
-                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full group-data-[collapsible=icon]:hidden">
-                        {stripHtml(note.content).slice(0, 80) || "Empty note"}
-                      </p>
-                    )}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 group-data-[collapsible=icon]:hidden">
-        <p className="text-xs text-muted-foreground text-center">
+      <SidebarFooter className="p-4 group-data-[collapsible=icon]:p-2">
+        {/* Trash button */}
+        <button
+          onClick={() => { onShowTrash(true); }}
+          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 ${
+            showTrash ? "bg-muted text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+          }`}
+        >
+          <Trash2 className="w-4 h-4" />
+          <span className="group-data-[collapsible=icon]:hidden">
+            Trash
+            {trashCount > 0 && (
+              <span className="ml-1 text-xs text-muted-foreground">({trashCount})</span>
+            )}
+          </span>
+        </button>
+        <p className="text-xs text-muted-foreground text-center group-data-[collapsible=icon]:hidden mt-1">
           {allNotesCount} note{allNotesCount !== 1 ? "s" : ""}
         </p>
       </SidebarFooter>

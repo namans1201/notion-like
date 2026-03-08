@@ -1,6 +1,7 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
+import TrashView from "@/components/TrashView";
 import { useNotes } from "@/hooks/useNotes";
 import { StickyNote, FileText, Moon, Sun, Lock, Settings } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
@@ -28,9 +29,13 @@ const Index = () => {
     activeNoteId,
     activeFolderId,
     searchQuery,
+    showTrash,
+    trashedNotes,
+    trashedFolders,
     setActiveNoteId,
     setActiveFolderId,
     setSearchQuery,
+    setShowTrash,
     createNote,
     updateNote,
     deleteNote,
@@ -40,6 +45,11 @@ const Index = () => {
     deleteFolder,
     renameFolder,
     changeFolderColor,
+    restoreNote,
+    restoreFolder,
+    permanentlyDeleteNote,
+    permanentlyDeleteFolder,
+    emptyTrash,
   } = useNotes();
 
   const handleSelectNote = useCallback((id: string) => {
@@ -49,8 +59,9 @@ const Index = () => {
       setPasscodePromptOpen(true);
     } else {
       setActiveNoteId(id);
+      setShowTrash(false);
     }
-  }, [allNotes, unlockedNotes, setActiveNoteId]);
+  }, [allNotes, unlockedNotes, setActiveNoteId, setShowTrash]);
 
   const handlePasscodeSuccess = useCallback(() => {
     if (pendingNoteId) {
@@ -63,7 +74,6 @@ const Index = () => {
   const handleToggleLock = useCallback((id: string) => {
     const note = allNotes.find(n => n.id === id);
     if (note?.locked) {
-      // Unlocking — remove from unlocked set too
       toggleLock(id);
       setUnlockedNotes(prev => {
         const next = new Set(prev);
@@ -71,10 +81,11 @@ const Index = () => {
         return next;
       });
     } else {
-      // Locking
       toggleLock(id);
     }
   }, [allNotes, toggleLock]);
+
+  const trashCount = trashedNotes.length + trashedFolders.length;
 
   return (
     <SidebarProvider>
@@ -86,6 +97,8 @@ const Index = () => {
           activeFolderId={activeFolderId}
           searchQuery={searchQuery}
           allNotesCount={allNotes.length}
+          showTrash={showTrash}
+          trashCount={trashCount}
           onSelectNote={handleSelectNote}
           onSelectFolder={setActiveFolderId}
           onSearch={setSearchQuery}
@@ -94,6 +107,7 @@ const Index = () => {
           onDeleteFolder={deleteFolder}
           onRenameFolder={renameFolder}
           onChangeFolderColor={changeFolderColor}
+          onShowTrash={setShowTrash}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -101,9 +115,11 @@ const Index = () => {
           <header className="h-12 flex items-center border-b border-border px-4 shrink-0">
             <SidebarTrigger className="mr-3" />
             <span className="text-sm text-muted-foreground flex-1">
-              {activeFolderId
-                ? folders.find((f) => f.id === activeFolderId)?.name ?? "All Notes"
-                : "All Notes"}
+              {showTrash
+                ? "Trash"
+                : activeFolderId
+                  ? folders.find((f) => f.id === activeFolderId)?.name ?? "All Notes"
+                  : "All Notes"}
             </span>
             <button
               onClick={() => setSettingsOpen(true)}
@@ -131,9 +147,19 @@ const Index = () => {
             </button>
           </header>
 
-          {/* Editor area */}
+          {/* Main area */}
           <main className="flex-1 overflow-hidden">
-            {activeNote ? (
+            {showTrash ? (
+              <TrashView
+                trashedNotes={trashedNotes}
+                trashedFolders={trashedFolders}
+                onRestoreNote={restoreNote}
+                onRestoreFolder={restoreFolder}
+                onPermanentlyDeleteNote={permanentlyDeleteNote}
+                onPermanentlyDeleteFolder={permanentlyDeleteFolder}
+                onEmptyTrash={emptyTrash}
+              />
+            ) : activeNote ? (
               <NoteEditor
                 key={activeNote.id}
                 note={activeNote}
