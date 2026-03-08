@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Index = () => {
+  const navigate = useNavigate();
   const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
 
   useEffect(() => {
