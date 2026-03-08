@@ -181,6 +181,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
   const [clickedSecret, setClickedSecret] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const cols = 12;
   const rows = 7;
