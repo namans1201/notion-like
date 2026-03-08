@@ -498,7 +498,9 @@ export default function Login() {
               style={{
                 transform: `translate(${secretBaseX}px, ${secretBaseY}px)`,
                 transition: "transform 0.25s ease",
+                cursor: "pointer",
               }}
+              onClick={() => handlePieceClick(SECRET_PIECE)}
             >
               <path
                 d={secretPiecePath}
