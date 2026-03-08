@@ -171,12 +171,11 @@ export default function Login() {
   const [assembled, setAssembled] = useState(false);
 
   // Entrance: pieces fly in and assemble
-  useState(() => {
-    // Small delay to ensure initial scattered state renders first
+  useEffect(() => {
     const t1 = setTimeout(() => setAssembled(true), 100);
     const t2 = setTimeout(() => setPhase("idle"), 3200);
     return () => { clearTimeout(t1); clearTimeout(t2); };
-  });
+  }, []);
 
   const cols = 12;
   const rows = 7;
