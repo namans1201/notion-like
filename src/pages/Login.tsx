@@ -274,7 +274,7 @@ export default function Login() {
             const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
-            const isSplitting = phase === "splitPieces" || phase === "done";
+            const isSplitting = phase === "splitPieces" || phase === "zoomSecret" || phase === "done";
 
             let tx = baseX;
             let ty = baseY;
@@ -282,6 +282,7 @@ export default function Login() {
             let scale = 1;
             let transitionStyle = "none";
             let opacity = 1;
+            let shadowFilter = "url(#piece-shadow)";
 
             if (isAssembling && !assembled) {
               tx = baseX + entranceX;
@@ -292,6 +293,28 @@ export default function Login() {
               ty = baseY;
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
+            } else if (isSplitting && isSecret) {
+              // Secret piece: stays in place, shadow grows, then zooms
+              tx = baseX;
+              ty = baseY;
+              shadowFilter = "url(#piece-shadow-big)";
+              if (phase === "zoomSecret") {
+                // Calculate zoom to fill the entire SVG from the piece's center
+                const pieceCenterX = baseX + pieceW / 2;
+                const pieceCenterY = baseY + pieceH / 2;
+                const svgCenterX = svgW / 2;
+                const svgCenterY = svgH / 2;
+                // Translate piece center to SVG center, then scale up
+                const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
+                tx = baseX + (svgCenterX - pieceCenterX);
+                ty = baseY + (svgCenterY - pieceCenterY);
+                scale = zoomScale;
+                transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease`;
+                opacity = 1;
+              } else {
+                transitionStyle = `filter 0.4s ease, transform 0.3s ease`;
+                opacity = 1;
+              }
             } else if (isSplitting) {
               tx = baseX + exitOffX;
               ty = baseY + exitOffY;
