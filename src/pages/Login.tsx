@@ -211,6 +211,11 @@ export default function Login() {
         preserveAspectRatio="xMidYMid slice"
         className={`absolute inset-0 w-full h-full transition-all duration-700 ${clickedSecret ? "opacity-0 scale-105" : "opacity-100"}`}
       >
+        <defs>
+          <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
+          </filter>
+        </defs>
         {Array.from({ length: rows * cols }).map((_, i) => {
           const row = Math.floor(i / cols);
           const col = i % cols;
@@ -237,6 +242,7 @@ export default function Login() {
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
                 strokeWidth="1.2"
                 strokeLinejoin="round"
+                filter="url(#piece-shadow)"
                 className="transition-all duration-200"
               />
 
