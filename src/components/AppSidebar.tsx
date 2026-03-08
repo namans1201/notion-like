@@ -286,7 +286,7 @@ export default function AppSidebar({
                     <div className="flex items-center gap-1.5 w-full">
                       {note.pinned && <Pin className="w-3 h-3 text-accent flex-shrink-0" />}
                       {note.locked && <Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" />}
-                      <span className="font-medium text-sm truncate group-data-[collapsible=icon]:hidden">
+                      <span className="font-medium text-sm break-words line-clamp-2 group-data-[collapsible=icon]:hidden">
                         {note.title || "Untitled"}
                       </span>
                       <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
