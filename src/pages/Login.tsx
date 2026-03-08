@@ -221,6 +221,7 @@ export default function Login() {
           const col = i % cols;
           const isSecret = i === SECRET_PIECE;
           const isHovered = hoveredPiece === i;
+          const delay = (row * 0.04 + col * 0.03) * 1000;
 
           const top = connectors.horizontal[row][col];
           const right = connectors.vertical[row][col + 1];
