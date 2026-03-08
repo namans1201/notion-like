@@ -194,14 +194,18 @@ export default function Login() {
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
-    // Auth immediately so home page starts loading
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // Navigate as pieces begin flying out
+    // After others fade, zoom the secret piece in
+    setTimeout(() => {
+      setPhase("zoomSecret");
+    }, 800);
+
+    // Navigate once zoom fills screen
     setTimeout(() => {
       navigate("/");
-    }, 600);
+    }, 1800);
   }, [phase, navigate]);
 
   return (
