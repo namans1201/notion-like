@@ -188,6 +188,10 @@ export default function Login() {
 
   const connectors = useMemo(() => buildConnectors(rows, cols), [rows, cols]);
 
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
+
   const pieceW = 90;
   const pieceH = 90;
   const pad = 40;
