@@ -300,30 +300,33 @@ export default function Login() {
               opacity = 1;
             } else if (isSplitting && isSecret) {
               // Secret piece stays put, shadow grows, then zooms to center
-              tx = baseX;
-              ty = baseY;
+              const cx = pieceW / 2; // piece local center
 
               if (phase === "splitPieces") {
-                // Stays still while others fall
+                tx = baseX;
+                ty = baseY;
                 shadowFilter = "url(#piece-shadow-focus)";
                 transitionStyle = "none";
                 opacity = 1;
               } else if (phase === "focusSecret") {
-                // Bold shadow + slight scale lift
+                const s = 1.05;
                 shadowFilter = "url(#piece-shadow-big)";
-                scale = 1.05;
+                // Keep piece center at same spot: baseX + cx = tx + cx * s
+                tx = baseX + cx - cx * s;
+                ty = baseY + cx - cx * s;
+                scale = s;
                 transitionStyle = `transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)`;
                 opacity = 1;
               } else if (phase === "zoomSecret") {
-                // Move piece so its center is exactly at SVG center, then scale
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
-                const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
+                const s = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
                 shadowFilter = "url(#piece-shadow-big)";
-                // Place top-left so that piece center lands on SVG center
-                tx = svgCenterX - pieceW / 2;
-                ty = svgCenterY - pieceH / 2;
-                scale = zoomScale;
+                // Piece center (cx, cx) in local coords maps to (tx + cx*s, ty + cx*s)
+                // We want that at SVG center
+                tx = svgCenterX - cx * s;
+                ty = svgCenterY - cx * s;
+                scale = s;
                 transitionStyle = `transform 0.9s cubic-bezier(0.25, 0, 0.2, 1)`;
                 opacity = 1;
               }
@@ -345,8 +348,6 @@ export default function Login() {
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
-                  transformOrigin: "center",
-                  transformBox: "fill-box",
                   transition: transitionStyle,
                   opacity,
                   willChange: phase !== "idle" ? "transform, opacity" : "auto",
