@@ -70,6 +70,16 @@ const Index = () => {
             >
               {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
+            <button
+              onClick={() => {
+                localStorage.removeItem("notecraft-auth");
+                navigate("/login");
+              }}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="Lock & logout"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
           </header>
 
           {/* Editor area */}
