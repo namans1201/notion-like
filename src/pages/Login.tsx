@@ -242,6 +242,7 @@ export default function Login() {
                 stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
                 strokeWidth="1.2"
                 strokeLinejoin="round"
+                filter="url(#piece-shadow)"
                 className="transition-all duration-200"
               />
 
