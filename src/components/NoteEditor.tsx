@@ -162,13 +162,10 @@ export default function NoteEditor({
     }
   }, [newTag, note.id, onAddTag]);
 
-  const ToolbarButton = ({
-    onClick, active, children, title,
-  }: {
-    onClick: () => void; active?: boolean; children: React.ReactNode; title: string;
-  }) => (
+  const tbBtn = (title: string, onClick: () => void, active: boolean | undefined, children: React.ReactNode) => (
     <button
       type="button"
+      key={title}
       onClick={onClick}
       title={title}
       className={`p-1.5 rounded-md transition-colors ${
