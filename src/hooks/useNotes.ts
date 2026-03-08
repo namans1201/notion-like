@@ -72,6 +72,12 @@ export function useNotes() {
     );
   }, []);
 
+  const toggleLock = useCallback((id: string) => {
+    setNotes(prev =>
+      prev.map(n => (n.id === id ? { ...n, locked: !n.locked } : n))
+    );
+  }, []);
+
   const createFolder = useCallback((name: string) => {
     const folder: Folder = {
       id: generateId(),
