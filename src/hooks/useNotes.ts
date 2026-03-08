@@ -134,6 +134,7 @@ export function useNotes() {
     updateNote,
     deleteNote,
     togglePin,
+    toggleLock,
     createFolder,
     deleteFolder,
     renameFolder,
