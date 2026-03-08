@@ -118,13 +118,16 @@
   @apply mb-3 leading-relaxed;
 }
 .tiptap ul {
-  @apply list-disc pl-6 mb-3;
+  @apply list-disc pl-5 mb-2;
 }
 .tiptap ol {
-  @apply list-decimal pl-6 mb-3;
+  @apply list-decimal pl-5 mb-2;
 }
 .tiptap li {
-  @apply mb-1;
+  @apply mb-0 leading-snug;
+}
+.tiptap li p {
+  @apply mb-0;
 }
 .tiptap blockquote {
   @apply border-l-4 border-border pl-4 italic text-muted-foreground my-4;
