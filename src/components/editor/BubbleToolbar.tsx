@@ -1,4 +1,5 @@
-import { BubbleMenu, Editor } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react";
+import type { Editor } from "@tiptap/core";
 import {
   Bold, Italic, Strikethrough, Code, Highlighter, Link as LinkIcon,
 } from "lucide-react";

@@ -76,7 +76,7 @@ const commands: CommandItem[] = [
     command: (editor, range) => {
       const url = window.prompt("Enter image URL:");
       if (url) {
-        editor.chain().focus().deleteRange(range).setImage({ src: url }).run();
+        (editor.chain().focus().deleteRange(range) as any).setImage({ src: url }).run();
       }
     },
   },
