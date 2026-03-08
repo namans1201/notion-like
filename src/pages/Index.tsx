@@ -8,7 +8,7 @@ import { FileText, Moon, Sun, Lock, Wrench, Plus } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { PasscodeSettings, PasscodePrompt } from "@/components/PasscodeDialog";
-import appIcon from "@/assets/app-icon.png";
+const appIcon = "/app-icon.png";
 
 const Index = () => {
   const navigate = useNavigate();
