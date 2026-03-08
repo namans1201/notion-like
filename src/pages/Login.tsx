@@ -203,7 +203,7 @@ export default function Login() {
   };
 
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_96%)]">
+    <div className="h-screen w-screen relative overflow-hidden bg-[hsl(0_0%_88%)]">
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap');`}</style>
 
       <svg
