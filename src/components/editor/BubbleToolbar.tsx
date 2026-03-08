@@ -1,4 +1,4 @@
-import { BubbleMenu } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
 import type { Editor } from "@tiptap/core";
 import {
   Bold, Italic, Strikethrough, Code, Highlighter, Link as LinkIcon,
