@@ -18,25 +18,65 @@ export const ToggleBlock = Node.create({
     return {
       open: {
         default: true,
-        parseHTML: (element) => element.getAttribute("data-open") !== "false",
-        renderHTML: (attributes) => ({ "data-open": attributes.open ? "true" : "false" }),
+        parseHTML: (element: HTMLElement) => element.hasAttribute("open"),
+        renderHTML: (attributes: Record<string, any>) => {
+          if (attributes.open) {
+            return { open: "true" };
+          }
+          return {};
+        },
       },
     };
   },
 
   parseHTML() {
-    return [{ tag: 'details[data-toggle="true"]' }];
+    return [{ tag: "details" }];
   },
 
   renderHTML({ HTMLAttributes }) {
-    const attrs = mergeAttributes(HTMLAttributes, {
-      "data-toggle": "true",
-      class: "toggle-block",
-    });
-    if (attrs["data-open"] === "true") {
-      attrs.open = "true";
-    }
-    return ["details", attrs, ["summary", { class: "toggle-summary" }, "Toggle"], ["div", { class: "toggle-content" }, 0]];
+    return [
+      "details",
+      mergeAttributes(HTMLAttributes, { class: "toggle-block" }),
+      ["summary", { class: "toggle-summary" }, "Click to toggle"],
+      ["div", { class: "toggle-content" }, 0],
+    ];
+  },
+
+  addNodeView() {
+    return ({ node, editor, getPos }) => {
+      const dom = document.createElement("details");
+      dom.classList.add("toggle-block");
+      if (node.attrs.open) {
+        dom.setAttribute("open", "true");
+      }
+
+      const summary = document.createElement("summary");
+      summary.classList.add("toggle-summary");
+      summary.textContent = "Toggle";
+      summary.addEventListener("click", (e) => {
+        e.preventDefault();
+        const pos = getPos();
+        if (typeof pos === "number") {
+          editor.commands.command(({ tr }) => {
+            tr.setNodeAttribute(pos, "open", !dom.hasAttribute("open"));
+            return true;
+          });
+          if (dom.hasAttribute("open")) {
+            dom.removeAttribute("open");
+          } else {
+            dom.setAttribute("open", "true");
+          }
+        }
+      });
+
+      const contentDOM = document.createElement("div");
+      contentDOM.classList.add("toggle-content");
+
+      dom.appendChild(summary);
+      dom.appendChild(contentDOM);
+
+      return { dom, contentDOM };
+    };
   },
 
   addCommands() {

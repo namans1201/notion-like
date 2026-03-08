@@ -109,8 +109,8 @@
 /* Drag handle styles */
 .drag-handle {
   position: fixed;
-  opacity: 1;
-  transition: opacity 0.2s ease;
+  opacity: 0;
+  transition: opacity 0.15s ease;
   width: 20px;
   height: 24px;
   cursor: grab;
@@ -119,17 +119,32 @@
   justify-content: center;
   border-radius: 4px;
   z-index: 50;
+  background-color: transparent;
+}
+.drag-handle:hover,
+.ProseMirror:hover ~ .drag-handle,
+.drag-handle.show {
+  opacity: 1 !important;
+}
+.drag-handle::after {
+  content: '⠿';
+  font-size: 16px;
+  line-height: 1;
+  color: hsl(var(--muted-foreground));
+}
+.drag-handle:hover::after {
+  color: hsl(var(--foreground));
 }
 .drag-handle:hover {
   background-color: hsl(var(--muted));
 }
-.drag-handle::after {
-  content: '⠿';
-  font-size: 14px;
-  color: hsl(var(--muted-foreground));
-}
 .drag-handle:active {
   cursor: grabbing;
+}
+
+/* Force drag handle visible when editor hovered */
+.tiptap-editor-wrapper:hover .drag-handle {
+  opacity: 1;
 }
 
 /* Tiptap editor styles */

@@ -83,6 +83,7 @@ export default function NoteEditor({
       ToggleBlock,
       GlobalDragHandle.configure({
         dragHandleWidth: 24,
+        dragHandleSelector: ".drag-handle",
       }),
     ],
     content: note.content,
