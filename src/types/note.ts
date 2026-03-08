@@ -7,6 +7,7 @@ export interface Note {
   createdAt: string;
   updatedAt: string;
   pinned: boolean;
+  locked: boolean;
 }
 
 export interface Folder {

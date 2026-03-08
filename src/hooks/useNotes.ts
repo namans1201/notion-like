@@ -46,6 +46,7 @@ export function useNotes() {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       pinned: false,
+      locked: false,
     };
     setNotes(prev => [note, ...prev]);
     setActiveNoteId(note.id);
@@ -68,6 +69,12 @@ export function useNotes() {
   const togglePin = useCallback((id: string) => {
     setNotes(prev =>
       prev.map(n => (n.id === id ? { ...n, pinned: !n.pinned } : n))
+    );
+  }, []);
+
+  const toggleLock = useCallback((id: string) => {
+    setNotes(prev =>
+      prev.map(n => (n.id === id ? { ...n, locked: !n.locked } : n))
     );
   }, []);
 
@@ -127,6 +134,7 @@ export function useNotes() {
     updateNote,
     deleteNote,
     togglePin,
+    toggleLock,
     createFolder,
     deleteFolder,
     renameFolder,

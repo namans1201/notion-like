@@ -2,13 +2,18 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import NoteEditor from "@/components/NoteEditor";
 import { useNotes } from "@/hooks/useNotes";
-import { StickyNote, FileText, Moon, Sun, Lock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { StickyNote, FileText, Moon, Sun, Lock, Settings } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { PasscodeSettings, PasscodePrompt } from "@/components/PasscodeDialog";
 
 const Index = () => {
   const navigate = useNavigate();
   const [dark, setDark] = useState(() => localStorage.getItem("notecraft-theme") === "dark");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [passcodePromptOpen, setPasscodePromptOpen] = useState(false);
+  const [pendingNoteId, setPendingNoteId] = useState<string | null>(null);
+  const [unlockedNotes, setUnlockedNotes] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -30,10 +35,45 @@ const Index = () => {
     updateNote,
     deleteNote,
     togglePin,
+    toggleLock,
     createFolder,
     deleteFolder,
     renameFolder,
   } = useNotes();
+
+  const handleSelectNote = useCallback((id: string) => {
+    const note = allNotes.find(n => n.id === id);
+    if (note?.locked && !unlockedNotes.has(id)) {
+      setPendingNoteId(id);
+      setPasscodePromptOpen(true);
+    } else {
+      setActiveNoteId(id);
+    }
+  }, [allNotes, unlockedNotes, setActiveNoteId]);
+
+  const handlePasscodeSuccess = useCallback(() => {
+    if (pendingNoteId) {
+      setUnlockedNotes(prev => new Set(prev).add(pendingNoteId));
+      setActiveNoteId(pendingNoteId);
+      setPendingNoteId(null);
+    }
+  }, [pendingNoteId, setActiveNoteId]);
+
+  const handleToggleLock = useCallback((id: string) => {
+    const note = allNotes.find(n => n.id === id);
+    if (note?.locked) {
+      // Unlocking — remove from unlocked set too
+      toggleLock(id);
+      setUnlockedNotes(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    } else {
+      // Locking
+      toggleLock(id);
+    }
+  }, [allNotes, toggleLock]);
 
   return (
     <SidebarProvider>
@@ -45,7 +85,7 @@ const Index = () => {
           activeFolderId={activeFolderId}
           searchQuery={searchQuery}
           allNotesCount={allNotes.length}
-          onSelectNote={setActiveNoteId}
+          onSelectNote={handleSelectNote}
           onSelectFolder={setActiveFolderId}
           onSearch={setSearchQuery}
           onCreateNote={() => createNote()}
@@ -63,6 +103,13 @@ const Index = () => {
                 ? folders.find((f) => f.id === activeFolderId)?.name ?? "All Notes"
                 : "All Notes"}
             </span>
+            <button
+              onClick={() => setSettingsOpen(true)}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              title="Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
             <button
               onClick={() => setDark((d) => !d)}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -91,6 +138,7 @@ const Index = () => {
                 onUpdate={updateNote}
                 onDelete={deleteNote}
                 onTogglePin={togglePin}
+                onToggleLock={handleToggleLock}
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4">
@@ -115,6 +163,13 @@ const Index = () => {
           </main>
         </div>
       </div>
+
+      <PasscodeSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <PasscodePrompt
+        open={passcodePromptOpen}
+        onOpenChange={setPasscodePromptOpen}
+        onSuccess={handlePasscodeSuccess}
+      />
     </SidebarProvider>
   );
 };
