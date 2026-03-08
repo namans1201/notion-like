@@ -167,7 +167,7 @@ const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "zoomSecret" | "done">("assembling");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "focusSecret" | "zoomSecret" | "done">("assembling");
   const [assembled, setAssembled] = useState(false);
 
   // Entrance: pieces fly in and assemble
@@ -192,20 +192,17 @@ export default function Login() {
   const centerY = rows / 2;
 
   const handlePieceClick = useCallback((index: number) => {
-    if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
+    if (index !== SECRET_PIECE || phase !== "idle") return;
 
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // After others start flying out, zoom the secret piece
-    setTimeout(() => {
-      setPhase("zoomSecret");
-    }, 600);
-
-    // Navigate once zoom fills screen
-    setTimeout(() => {
-      navigate("/");
-    }, 1400);
+    // Let others disassemble while secret stays anchored
+    setTimeout(() => setPhase("focusSecret"), 550);
+    // Then zoom secret piece to fill screen
+    setTimeout(() => setPhase("zoomSecret"), 900);
+    // Land on home once zoom is almost complete
+    setTimeout(() => navigate("/"), 1550);
   }, [phase, navigate]);
 
   return (
@@ -226,6 +223,9 @@ export default function Login() {
           <defs>
             <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
+            </filter>
+            <filter id="piece-shadow-focus" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2.5" stdDeviation="4" floodColor="hsl(0 0% 0%)" floodOpacity="0.25" />
             </filter>
             <filter id="piece-shadow-big" x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="hsl(0 0% 0%)" floodOpacity="0.35" />
@@ -274,7 +274,7 @@ export default function Login() {
             const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
-            const isSplitting = phase === "splitPieces" || phase === "zoomSecret" || phase === "done";
+            const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret" || phase === "done";
 
             let tx = baseX;
             let ty = baseY;
@@ -294,25 +294,29 @@ export default function Login() {
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
             } else if (isSplitting && isSecret) {
-              // Secret piece: stays in place, shadow grows, then zooms
-              shadowFilter = "url(#piece-shadow-big)";
-              if (phase === "zoomSecret") {
-                // Scale from piece center — transformOrigin handles centering
-                // Just translate so piece center ends up at SVG center
+              tx = baseX;
+              ty = baseY;
+
+              if (phase === "splitPieces") {
+                shadowFilter = "url(#piece-shadow-focus)";
+                transitionStyle = `transform 0.25s ease`;
+                opacity = 1;
+              } else if (phase === "focusSecret") {
+                shadowFilter = "url(#piece-shadow-big)";
+                scale = 1.03;
+                transitionStyle = `transform 0.3s ease`;
+                opacity = 1;
+              } else if (phase === "zoomSecret") {
                 const pieceCenterX = baseX + pieceW / 2;
                 const pieceCenterY = baseY + pieceH / 2;
                 const svgCenterX = svgW / 2;
                 const svgCenterY = svgH / 2;
                 const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
+                shadowFilter = "url(#piece-shadow-big)";
                 tx = baseX + (svgCenterX - pieceCenterX);
                 ty = baseY + (svgCenterY - pieceCenterY);
                 scale = zoomScale;
-                transitionStyle = `transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)`;
-                opacity = 1;
-              } else {
-                tx = baseX;
-                ty = baseY;
-                transitionStyle = `transform 0.3s ease`;
+                transitionStyle = `transform 0.85s cubic-bezier(0.35, 0, 0.2, 1)`;
                 opacity = 1;
               }
             } else if (isSplitting) {
@@ -332,7 +336,8 @@ export default function Login() {
                 key={i}
                 style={{
                   transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(${scale})`,
-                  transformOrigin: `${baseX + pieceW / 2}px ${baseY + pieceH / 2}px`,
+                  transformOrigin: "center",
+                  transformBox: "fill-box",
                   transition: transitionStyle,
                   opacity,
                   willChange: phase !== "idle" ? "transform, opacity" : "auto",
