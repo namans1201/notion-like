@@ -74,33 +74,36 @@ export const ToggleBlock = Node.create({
         }
       });
 
-      const titleEl = document.createElement("span");
-      titleEl.classList.add("toggle-title");
-      titleEl.contentEditable = "true";
-      titleEl.textContent = node.attrs.title || "Toggle";
-      titleEl.addEventListener("input", () => {
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.classList.add("toggle-title-input");
+      titleInput.value = node.attrs.title || "Toggle";
+      titleInput.setAttribute("aria-label", "Toggle title");
+      titleInput.addEventListener("input", () => {
         const pos = getPos();
         if (typeof pos === "number") {
           editor.commands.command(({ tr }) => {
-            tr.setNodeAttribute(pos, "title", titleEl.textContent || "");
+            tr.setNodeAttribute(pos, "title", titleInput.value);
             return true;
           });
         }
       });
-      titleEl.addEventListener("keydown", (e) => {
+      titleInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          titleEl.blur();
+          titleInput.blur();
         }
-        // Stop TipTap from handling these keys
         e.stopPropagation();
       });
-      titleEl.addEventListener("mousedown", (e) => {
+      titleInput.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+      });
+      titleInput.addEventListener("click", (e) => {
         e.stopPropagation();
       });
 
       summary.appendChild(arrow);
-      summary.appendChild(titleEl);
+      summary.appendChild(titleInput);
 
       const contentDOM = document.createElement("div");
       contentDOM.classList.add("toggle-content");
@@ -112,8 +115,8 @@ export const ToggleBlock = Node.create({
         dom,
         contentDOM,
         stopEvent: (event: Event) => {
-          const target = event.target as HTMLElement;
-          return titleEl.contains(target);
+          const target = event.target as HTMLElement | null;
+          return target === titleInput;
         },
         update: (updatedNode) => {
           if (updatedNode.type.name !== "toggleBlock") return false;
@@ -121,8 +124,8 @@ export const ToggleBlock = Node.create({
             "data-open",
             updatedNode.attrs.open ? "true" : "false"
           );
-          if (titleEl.textContent !== updatedNode.attrs.title) {
-            titleEl.textContent = updatedNode.attrs.title || "Toggle";
+          if (titleInput.value !== updatedNode.attrs.title) {
+            titleInput.value = updatedNode.attrs.title || "Toggle";
           }
           return true;
         },
