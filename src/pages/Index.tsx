@@ -55,6 +55,7 @@ const Index = () => {
     permanentlyDeleteNote,
     permanentlyDeleteFolder,
     emptyTrash,
+    moveNote,
   } = useNotes();
 
   const handleSelectNote = useCallback((id: string) => {
