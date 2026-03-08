@@ -97,9 +97,11 @@ const Index = () => {
     ? "Trash"
     : isHome
       ? "Home"
-      : activeFolderId === "__unfiled__"
+      : activeFolderId === "__all__"
         ? "All Notes"
-        : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
+        : activeFolderId === "__unfiled__"
+          ? "Uncategorized"
+          : folders.find(f => f.id === activeFolderId)?.name ?? "Notes";
 
   return (
     <SidebarProvider>
