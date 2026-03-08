@@ -197,15 +197,15 @@ export default function Login() {
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // After others fade, zoom the secret piece in
+    // After others start flying out, zoom the secret piece
     setTimeout(() => {
       setPhase("zoomSecret");
-    }, 800);
+    }, 600);
 
     // Navigate once zoom fills screen
     setTimeout(() => {
       navigate("/");
-    }, 1800);
+    }, 1400);
   }, [phase, navigate]);
 
   return (
