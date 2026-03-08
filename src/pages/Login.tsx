@@ -167,7 +167,7 @@ const SECRET_PIECE = SECRET_ROW * 12 + SECRET_COL;
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "done">("assembling");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "zoomSecret" | "done">("assembling");
   const [assembled, setAssembled] = useState(false);
 
   // Entrance: pieces fly in and assemble
@@ -194,14 +194,18 @@ export default function Login() {
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || (phase !== "idle" && phase !== "assembling")) return;
 
-    // Auth immediately so home page starts loading
     localStorage.setItem("notecraft-auth", "true");
     setPhase("splitPieces");
 
-    // Navigate as pieces begin flying out
+    // After others fade, zoom the secret piece in
+    setTimeout(() => {
+      setPhase("zoomSecret");
+    }, 800);
+
+    // Navigate once zoom fills screen
     setTimeout(() => {
       navigate("/");
-    }, 600);
+    }, 1800);
   }, [phase, navigate]);
 
   return (
@@ -222,6 +226,9 @@ export default function Login() {
           <defs>
             <filter id="piece-shadow" x="-10%" y="-10%" width="120%" height="120%">
               <feDropShadow dx="1" dy="1.5" stdDeviation="1.5" floodColor="hsl(0 0% 0%)" floodOpacity="0.15" />
+            </filter>
+            <filter id="piece-shadow-big" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="hsl(0 0% 0%)" floodOpacity="0.35" />
             </filter>
           </defs>
           {Array.from({ length: rows * cols }).map((_, i) => {
@@ -267,7 +274,7 @@ export default function Login() {
             const exitStagger = dist * 0.07;
 
             const isAssembling = phase === "assembling";
-            const isSplitting = phase === "splitPieces" || phase === "done";
+            const isSplitting = phase === "splitPieces" || phase === "zoomSecret" || phase === "done";
 
             let tx = baseX;
             let ty = baseY;
@@ -275,6 +282,7 @@ export default function Login() {
             let scale = 1;
             let transitionStyle = "none";
             let opacity = 1;
+            let shadowFilter = "url(#piece-shadow)";
 
             if (isAssembling && !assembled) {
               tx = baseX + entranceX;
@@ -285,6 +293,28 @@ export default function Login() {
               ty = baseY;
               transitionStyle = `transform 2s cubic-bezier(0.16, 1, 0.3, 1) ${entranceDelay}s, opacity 1.2s ease ${entranceDelay}s`;
               opacity = 1;
+            } else if (isSplitting && isSecret) {
+              // Secret piece: stays in place, shadow grows, then zooms
+              tx = baseX;
+              ty = baseY;
+              shadowFilter = "url(#piece-shadow-big)";
+              if (phase === "zoomSecret") {
+                // Calculate zoom to fill the entire SVG from the piece's center
+                const pieceCenterX = baseX + pieceW / 2;
+                const pieceCenterY = baseY + pieceH / 2;
+                const svgCenterX = svgW / 2;
+                const svgCenterY = svgH / 2;
+                // Translate piece center to SVG center, then scale up
+                const zoomScale = Math.max(svgW / pieceW, svgH / pieceH) * 1.5;
+                tx = baseX + (svgCenterX - pieceCenterX);
+                ty = baseY + (svgCenterY - pieceCenterY);
+                scale = zoomScale;
+                transitionStyle = `transform 1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease`;
+                opacity = 1;
+              } else {
+                transitionStyle = `filter 0.4s ease, transform 0.3s ease`;
+                opacity = 1;
+              }
             } else if (isSplitting) {
               tx = baseX + exitOffX;
               ty = baseY + exitOffY;
@@ -319,12 +349,12 @@ export default function Login() {
                 </defs>
                 <path
                   d={piecePath}
-                  fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                  fill={isSecret && isSplitting ? "hsl(0 0% 97%)" : isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
                   stroke="hsl(0 0% 75%)"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
-                  filter="url(#piece-shadow)"
-                  className="transition-colors duration-200"
+                  filter={shadowFilter}
+                  className="transition-all duration-300"
                 />
                 {isTextArea && (
                   <text
