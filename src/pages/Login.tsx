@@ -1,106 +1,180 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const SECRET_PIECE = 22;
+const SECRET_PIECE = 38;
 
-type Edge = -1 | 0 | 1; // -1 inward, 0 flat border, 1 outward
+type Edge = -1 | 0 | 1;
 
-function seededSign(seed: number) {
-  return ((Math.sin(seed * 12.9898) * 43758.5453) % 1) > 0 ? 1 : -1;
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function seededSign(seed: number): 1 | -1 {
+  return seededRandom(seed) > 0.5 ? 1 : -1;
 }
 
 function buildConnectors(rows: number, cols: number) {
   const horizontal: Edge[][] = Array.from({ length: rows + 1 }, (_, r) =>
     Array.from({ length: cols }, (_, c) => {
-      if (r === 0 || r === rows) return 0;
+      if (r === 0 || r === rows) return 0 as Edge;
       return seededSign(r * 101 + c * 37) as Edge;
     })
   );
-
   const vertical: Edge[][] = Array.from({ length: rows }, (_, r) =>
     Array.from({ length: cols + 1 }, (_, c) => {
-      if (c === 0 || c === cols) return 0;
+      if (c === 0 || c === cols) return 0 as Edge;
       return seededSign(r * 73 + c * 131 + 17) as Edge;
     })
   );
-
   return { horizontal, vertical };
 }
 
-function edgeTop(w: number, side: Edge, depth: number) {
-  if (side === 0) return `L ${w} 0`;
-  const dir = -side; // top outward goes negative y
-  const x1 = w * 0.35;
-  const x2 = w * 0.65;
-  const xmid = w * 0.5;
-  const neck = w * 0.09;
+/**
+ * Classic jigsaw tab along the TOP edge, going left→right.
+ * dir = -1 means tab protrudes upward (negative Y), +1 means downward.
+ */
+function jigsawTab(
+  length: number,
+  depth: number,
+  dir: number,
+  startX: number,
+  startY: number,
+  horizontal: boolean
+): string {
+  // Positions along the edge as fractions
+  const neckStart = 0.34;
+  const neckEnd = 0.66;
+  const neckWidth = 0.08; // how much the neck pinches
+  const bulbWidth = 0.20; // how wide the bulb extends beyond neck
+  const bulbDepth = depth;
+  const neckDepth = bulbDepth * 0.38;
 
-  return [
-    `L ${x1} 0`,
-    `C ${x1 + neck} 0, ${xmid - neck * 1.2} ${dir * depth * 0.7}, ${xmid} ${dir * depth}`,
-    `C ${xmid + neck * 1.2} ${dir * depth * 0.7}, ${x2 - neck} 0, ${x2} 0`,
-    `L ${w} 0`,
-  ].join(" ");
+  if (horizontal) {
+    // Edge runs along X axis
+    const ns = startX + length * neckStart;
+    const ne = startX + length * neckEnd;
+    const mid = startX + length * 0.5;
+    const nw = length * neckWidth;
+    const bw = length * bulbWidth;
+    const y = startY;
+    const nd = dir * neckDepth;
+    const bd = dir * bulbDepth;
+
+    return [
+      `L ${ns} ${y}`,
+      // Neck entry - pinch inward slightly then go to neck depth
+      `C ${ns} ${y}, ${ns + nw} ${y}, ${ns + nw} ${y + nd}`,
+      // Neck to bulb left - flare out
+      `C ${ns + nw} ${y + nd * 1.4}, ${mid - bw} ${y + bd}, ${mid} ${y + bd}`,
+      // Bulb right side - mirror
+      `C ${mid + bw} ${y + bd}, ${ne - nw} ${y + nd * 1.4}, ${ne - nw} ${y + nd}`,
+      // Neck exit back to edge
+      `C ${ne - nw} ${y}, ${ne} ${y}, ${ne} ${y}`,
+    ].join(" ");
+  } else {
+    // Edge runs along Y axis
+    const ns = startY + length * neckStart;
+    const ne = startY + length * neckEnd;
+    const mid = startY + length * 0.5;
+    const nw = length * neckWidth;
+    const bw = length * bulbWidth;
+    const x = startX;
+    const nd = dir * neckDepth;
+    const bd = dir * bulbDepth;
+
+    return [
+      `L ${x} ${ns}`,
+      `C ${x} ${ns}, ${x + nd} ${ns + nw}, ${x + nd} ${ns + nw}`,
+      `C ${x + nd * 1.4} ${ns + nw}, ${x + bd} ${mid - bw}, ${x + bd} ${mid}`,
+      `C ${x + bd} ${mid + bw}, ${x + nd * 1.4} ${ne - nw}, ${x + nd} ${ne - nw}`,
+      `C ${x + nd} ${ne - nw}, ${x} ${ne}, ${x} ${ne}`,
+    ].join(" ");
+  }
 }
 
-function edgeRight(w: number, h: number, side: Edge, depth: number) {
-  if (side === 0) return `L ${w} ${h}`;
-  const dir = side; // right outward positive x
-  const y1 = h * 0.35;
-  const y2 = h * 0.65;
-  const ymid = h * 0.5;
-  const neck = h * 0.09;
+function puzzlePiecePath(
+  w: number,
+  h: number,
+  edges: { top: Edge; right: Edge; bottom: Edge; left: Edge }
+) {
+  const depthX = w * 0.22;
+  const depthY = h * 0.22;
+  const parts: string[] = [`M 0 0`];
 
-  return [
-    `L ${w} ${y1}`,
-    `C ${w} ${y1 + neck}, ${w + dir * depth * 0.7} ${ymid - neck * 1.2}, ${w + dir * depth} ${ymid}`,
-    `C ${w + dir * depth * 0.7} ${ymid + neck * 1.2}, ${w} ${y2 - neck}, ${w} ${y2}`,
-    `L ${w} ${h}`,
-  ].join(" ");
-}
+  // Top edge (left to right)
+  if (edges.top === 0) {
+    parts.push(`L ${w} 0`);
+  } else {
+    parts.push(jigsawTab(w, depthY, -edges.top, 0, 0, true));
+    parts.push(`L ${w} 0`);
+  }
 
-function edgeBottom(w: number, h: number, side: Edge, depth: number) {
-  if (side === 0) return `L 0 ${h}`;
-  const dir = side; // bottom outward positive y
-  const x1 = w * 0.65;
-  const x2 = w * 0.35;
-  const xmid = w * 0.5;
-  const neck = w * 0.09;
+  // Right edge (top to bottom)
+  if (edges.right === 0) {
+    parts.push(`L ${w} ${h}`);
+  } else {
+    parts.push(jigsawTab(h, depthX, edges.right, w, 0, false));
+    parts.push(`L ${w} ${h}`);
+  }
 
-  return [
-    `L ${x1} ${h}`,
-    `C ${x1 - neck} ${h}, ${xmid + neck * 1.2} ${h + dir * depth * 0.7}, ${xmid} ${h + dir * depth}`,
-    `C ${xmid - neck * 1.2} ${h + dir * depth * 0.7}, ${x2 + neck} ${h}, ${x2} ${h}`,
-    `L 0 ${h}`,
-  ].join(" ");
-}
+  // Bottom edge (right to left)
+  if (edges.bottom === 0) {
+    parts.push(`L 0 ${h}`);
+  } else {
+    // We draw right-to-left, so flip the direction
+    const dir = edges.bottom;
+    const neckStart = 0.34;
+    const neckEnd = 0.66;
+    const neckWidth = 0.08;
+    const bulbWidth = 0.20;
+    const bulbDepth = depthY;
+    const neckDepth = bulbDepth * 0.38;
 
-function edgeLeft(h: number, side: Edge, depth: number) {
-  if (side === 0) return `L 0 0`;
-  const dir = -side; // left outward negative x
-  const y1 = h * 0.65;
-  const y2 = h * 0.35;
-  const ymid = h * 0.5;
-  const neck = h * 0.09;
+    const ns = w * (1 - neckStart);
+    const ne = w * (1 - neckEnd);
+    const mid = w * 0.5;
+    const nw = w * neckWidth;
+    const nd = dir * neckDepth;
+    const bd = dir * bulbDepth;
 
-  return [
-    `L 0 ${y1}`,
-    `C 0 ${y1 - neck}, ${dir * depth * 0.7} ${ymid + neck * 1.2}, ${dir * depth} ${ymid}`,
-    `C ${dir * depth * 0.7} ${ymid - neck * 1.2}, 0 ${y2 + neck}, 0 ${y2}`,
-    `L 0 0`,
-  ].join(" ");
-}
+    parts.push(`L ${ns} ${h}`);
+    parts.push(`C ${ns} ${h}, ${ns - nw} ${h}, ${ns - nw} ${h + nd}`);
+    parts.push(`C ${ns - nw} ${h + nd * 1.4}, ${mid + bulbWidth * w} ${h + bd}, ${mid} ${h + bd}`);
+    parts.push(`C ${mid - bulbWidth * w} ${h + bd}, ${ne + nw} ${h + nd * 1.4}, ${ne + nw} ${h + nd}`);
+    parts.push(`C ${ne + nw} ${h}, ${ne} ${h}, ${ne} ${h}`);
+    parts.push(`L 0 ${h}`);
+  }
 
-function puzzlePiecePath(w: number, h: number, edges: { top: Edge; right: Edge; bottom: Edge; left: Edge }) {
-  const depth = Math.min(w, h) * 0.18;
-  return [
-    `M 0 0`,
-    edgeTop(w, edges.top, depth),
-    edgeRight(w, h, edges.right, depth),
-    edgeBottom(w, h, edges.bottom, depth),
-    edgeLeft(h, edges.left, depth),
-    `Z`,
-  ].join(" ");
+  // Left edge (bottom to top)
+  if (edges.left === 0) {
+    parts.push(`L 0 0`);
+  } else {
+    const dir = -edges.left;
+    const neckStart = 0.34;
+    const neckEnd = 0.66;
+    const neckWidth = 0.08;
+    const bulbWidth = 0.20;
+    const bulbDepth = depthX;
+    const neckDepth = bulbDepth * 0.38;
+
+    const ns = h * (1 - neckStart);
+    const ne = h * (1 - neckEnd);
+    const mid = h * 0.5;
+    const nw = h * neckWidth;
+    const nd = dir * neckDepth;
+    const bd = dir * bulbDepth;
+
+    parts.push(`L 0 ${ns}`);
+    parts.push(`C 0 ${ns}, ${nd} ${ns - nw}, ${nd} ${ns - nw}`);
+    parts.push(`C ${nd * 1.4} ${ns - nw}, ${bd} ${mid + bulbWidth * h}, ${bd} ${mid}`);
+    parts.push(`C ${bd} ${mid - bulbWidth * h}, ${nd * 1.4} ${ne + nw}, ${nd} ${ne + nw}`);
+    parts.push(`C ${nd} ${ne + nw}, 0 ${ne}, 0 ${ne}`);
+    parts.push(`L 0 0`);
+  }
+
+  parts.push(`Z`);
+  return parts.join(" ");
 }
 
 export default function Login() {
@@ -108,14 +182,14 @@ export default function Login() {
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
   const [clickedSecret, setClickedSecret] = useState(false);
 
-  const cols = 8;
-  const rows = 5;
+  const cols = 12;
+  const rows = 7;
 
   const connectors = useMemo(() => buildConnectors(rows, cols), [rows, cols]);
 
-  const pieceW = 120;
-  const pieceH = 120;
-  const pad = 32;
+  const pieceW = 90;
+  const pieceH = 90;
+  const pad = 40;
   const svgW = cols * pieceW + pad * 2;
   const svgH = rows * pieceH + pad * 2;
 
@@ -159,16 +233,17 @@ export default function Login() {
             >
               <path
                 d={puzzlePiecePath(pieceW, pieceH, { top, right, bottom, left })}
-                fill={isHovered ? "hsl(0 0% 93%)" : "hsl(0 0% 95%)"}
-                stroke={isSecret && isHovered ? "hsl(0 0% 48%)" : "hsl(0 0% 72%)"}
-                strokeWidth="1.1"
+                fill={isHovered ? "hsl(0 0% 91%)" : "hsl(0 0% 95%)"}
+                stroke={isSecret && isHovered ? "hsl(0 0% 40%)" : "hsl(0 0% 75%)"}
+                strokeWidth="1.2"
+                strokeLinejoin="round"
                 className="transition-all duration-200"
               />
 
               {isSecret && isHovered && (
-                <g opacity="0.28">
-                  <circle cx={pieceW / 2} cy={pieceH / 2 - 6} r="6" fill="none" stroke="hsl(0 0% 25%)" strokeWidth="1.2" />
-                  <rect x={pieceW / 2 - 2} y={pieceH / 2} width="4" height="10" rx="1" fill="hsl(0 0% 25%)" />
+                <g opacity="0.25">
+                  <circle cx={pieceW / 2} cy={pieceH / 2 - 6} r="5.5" fill="none" stroke="hsl(0 0% 25%)" strokeWidth="1.2" />
+                  <rect x={pieceW / 2 - 1.8} y={pieceH / 2} width="3.6" height="9" rx="1" fill="hsl(0 0% 25%)" />
                 </g>
               )}
             </g>
