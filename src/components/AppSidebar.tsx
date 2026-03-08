@@ -108,7 +108,11 @@ export default function AppSidebar({
   const stripHtml = (html: string) => {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
-    return tmp.textContent || tmp.innerText || "";
+    // Walk block elements and insert newlines so text doesn't merge
+    tmp.querySelectorAll("p, br, div, li, h1, h2, h3, h4, h5, h6").forEach(el => {
+      el.prepend(document.createTextNode("\n"));
+    });
+    return (tmp.textContent || tmp.innerText || "").trim();
   };
 
   return (
@@ -178,7 +182,7 @@ export default function AppSidebar({
                       <FileText className="w-4 h-4 hidden group-data-[collapsible=icon]:block" />
                     </div>
                     {!note.locked && (
-                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full group-data-[collapsible=icon]:hidden">
+                      <p className="text-xs text-muted-foreground break-words line-clamp-2 w-full whitespace-pre-line group-data-[collapsible=icon]:hidden">
                         {stripHtml(note.content).slice(0, 80) || "Empty note"}
                       </p>
                     )}

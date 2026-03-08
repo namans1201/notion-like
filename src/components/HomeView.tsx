@@ -22,7 +22,10 @@ export default function HomeView({
   const stripHtml = (html: string) => {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
-    return tmp.textContent || tmp.innerText || "";
+    tmp.querySelectorAll("p, br, div, li, h1, h2, h3, h4, h5, h6").forEach(el => {
+      el.prepend(document.createTextNode("\n"));
+    });
+    return (tmp.textContent || tmp.innerText || "").trim();
   };
 
   return (
