@@ -467,6 +467,49 @@ export default function Login() {
               </g>
             );
           })}
+
+          {/* Hidden loose key piece — camouflaged on top of another piece */}
+          {phase === "idle" && !keyPlaced && (
+            <g
+              style={{
+                transform: `translate(${dragPos ? dragPos.x : looseRestX}px, ${dragPos ? dragPos.y : looseRestY}px)`,
+                transition: dragging ? "none" : "transform 0.3s ease",
+                cursor: dragging ? "grabbing" : "grab",
+                zIndex: 100,
+              }}
+              onPointerDown={handleLoosePointerDown}
+              onPointerMove={handleLoosePointerMove}
+              onPointerUp={handleLoosePointerUp}
+            >
+              <path
+                d={secretPiecePath}
+                fill={dragging ? "hsl(0 0% 93%)" : "hsl(0 0% 95%)"}
+                stroke="hsl(0 0% 75%)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                filter="url(#piece-shadow)"
+              />
+            </g>
+          )}
+
+          {/* Placed key piece on top of secret — shows it's "locked in" */}
+          {keyPlaced && phase === "idle" && (
+            <g
+              style={{
+                transform: `translate(${secretBaseX}px, ${secretBaseY}px)`,
+                transition: "transform 0.25s ease",
+              }}
+            >
+              <path
+                d={secretPiecePath}
+                fill="hsl(0 0% 92%)"
+                stroke="hsl(0 0% 70%)"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                filter="url(#piece-shadow-focus)"
+              />
+            </g>
+          )}
         </svg>
       </div>
     </div>
