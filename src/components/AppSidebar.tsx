@@ -23,7 +23,7 @@ import {
   Palette,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import appIcon from "@/assets/app-icon.png";
 
 const FOLDER_COLORS = [
