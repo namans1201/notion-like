@@ -359,9 +359,9 @@ export default function NoteEditor({
       </div>
 
       {/* Editor with Bubble Menu */}
-      <div className="flex-1 overflow-y-auto px-8 py-4 tiptap-editor-wrapper">
+      <div className="flex-1 overflow-y-auto px-8 py-4 tiptap-editor-wrapper" spellCheck={spellCheck}>
         <BubbleToolbar editor={editor} />
-        <EditorContent editor={editor} />
+        <EditorContent editor={editor} spellCheck={spellCheck} />
         <KeyboardShortcuts />
       </div>
 
