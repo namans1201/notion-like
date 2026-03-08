@@ -195,14 +195,14 @@ export default function Login() {
     if (index !== SECRET_PIECE || phase !== "idle") return;
 
     localStorage.setItem("notecraft-auth", "true");
+    // Phase 1: all other pieces fall down
     setPhase("splitPieces");
-
-    // Let others disassemble while secret stays anchored
-    setTimeout(() => setPhase("focusSecret"), 550);
-    // Then zoom secret piece to fill screen
-    setTimeout(() => setPhase("zoomSecret"), 900);
-    // Land on home once zoom is almost complete
-    setTimeout(() => navigate("/"), 1550);
+    // Phase 2: secret piece gains bold shadow, slight lift
+    setTimeout(() => setPhase("focusSecret"), 800);
+    // Phase 3: secret zooms to center of screen
+    setTimeout(() => setPhase("zoomSecret"), 1400);
+    // Navigate once zoom finishes
+    setTimeout(() => navigate("/"), 2300);
   }, [phase, navigate]);
 
   return (
