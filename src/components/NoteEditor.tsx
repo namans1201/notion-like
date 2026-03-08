@@ -25,6 +25,8 @@ import {
   Pin,
   PinOff,
   Trash2,
+  Lock,
+  Unlock,
 } from "lucide-react";
 
 interface NoteEditorProps {
@@ -32,9 +34,10 @@ interface NoteEditorProps {
   onUpdate: (id: string, updates: Partial<Note>) => void;
   onDelete: (id: string) => void;
   onTogglePin: (id: string) => void;
+  onToggleLock: (id: string) => void;
 }
 
-export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin }: NoteEditorProps) {
+export default function NoteEditor({ note, onUpdate, onDelete, onTogglePin, onToggleLock }: NoteEditorProps) {
   const titleRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
