@@ -107,7 +107,7 @@ export default function NoteEditor({
     if (editor && editor.getHTML() !== note.content) {
       editor.commands.setContent(note.content || "");
     }
-  }, [note.id]);
+  }, [editor, note.id, note.content]);
 
   const handleExportMarkdown = useCallback(() => {
     const el = document.createElement("div");
@@ -145,13 +145,13 @@ export default function NoteEditor({
     if (!editor) return;
     const url = window.prompt("Enter image URL:");
     if (url) {
-      (editor.chain().focus() as any).setImage({ src: url }).run();
+      editor.chain().focus().setImage({ src: url }).run();
     }
   }, [editor]);
 
   const handleInsertTable = useCallback(() => {
     if (!editor) return;
-    (editor.chain().focus() as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   }, [editor]);
 
   const handleAddTag = useCallback(() => {
@@ -328,8 +328,8 @@ export default function NoteEditor({
         <div className="w-px h-5 bg-border mx-1" />
 
         {tbBtn("Blockquote", () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"), <Quote className="w-4 h-4" />)}
-        {tbBtn("Callout", () => (editor.chain().focus() as any).setCallout().run(), undefined, <AlertCircle className="w-4 h-4" />)}
-        {tbBtn("Toggle Block", () => (editor.chain().focus() as any).setToggleBlock().run(), undefined, <ChevronsUpDown className="w-4 h-4" />)}
+        {tbBtn("Callout", () => editor.chain().focus().setCallout().run(), undefined, <AlertCircle className="w-4 h-4" />)}
+        {tbBtn("Toggle Block", () => editor.chain().focus().setToggleBlock().run(), undefined, <ChevronsUpDown className="w-4 h-4" />)}
         {tbBtn("Divider", () => editor.chain().focus().setHorizontalRule().run(), undefined, <Minus className="w-4 h-4" />)}
 
         <div className="flex-1" />

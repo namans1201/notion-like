@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react
 import { Editor, Range, Extension } from "@tiptap/core";
 import { createRoot, Root } from "react-dom/client";
 import Suggestion from "@tiptap/suggestion";
+import type { SuggestionKeyDownProps, SuggestionProps } from "@tiptap/suggestion";
 import {
   Heading1, Heading2, Heading3, List, ListOrdered, CheckSquare,
   Quote, Minus, Code2, Image, Table, AlertCircle, Type,
@@ -77,7 +78,7 @@ const commands: CommandItem[] = [
     command: (editor, range) => {
       const url = window.prompt("Enter image URL:");
       if (url) {
-        (editor.chain().focus().deleteRange(range) as any).setImage({ src: url }).run();
+        editor.chain().focus().deleteRange(range).setImage({ src: url }).run();
       }
     },
   },
@@ -85,7 +86,7 @@ const commands: CommandItem[] = [
     title: "Table",
     description: "Insert a table",
     icon: <Table className="w-4 h-4" />,
-    command: (editor, range) => (editor.chain().focus().deleteRange(range) as any).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+    command: (editor, range) => editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
   },
   {
     title: "Divider",
@@ -100,6 +101,8 @@ const commands: CommandItem[] = [
     command: (editor, range) => editor.chain().focus().deleteRange(range).setCallout().run(),
   },
 ];
+
+type CommandSuggestionProps = SuggestionProps<CommandItem, CommandItem>;
 
 function CommandList({
   items,
@@ -178,15 +181,11 @@ export const SlashCommands = Extension.create({
           );
         },
         render: () => {
-          let component: {
-            updateProps: (props: any) => void;
-            destroy: () => void;
-          } | null = null;
           let container: HTMLDivElement | null = null;
           let reactRoot: Root | null = null;
 
           return {
-            onStart: (props: any) => {
+            onStart: (props: CommandSuggestionProps) => {
               container = document.createElement("div");
               document.body.appendChild(container);
               reactRoot = createRoot(container);
@@ -198,7 +197,7 @@ export const SlashCommands = Extension.create({
                 />
               );
             },
-            onUpdate: (props: any) => {
+            onUpdate: (props: CommandSuggestionProps) => {
               if (reactRoot) {
                 reactRoot.render(
                   <CommandList
@@ -209,7 +208,7 @@ export const SlashCommands = Extension.create({
                 );
               }
             },
-            onKeyDown: (props: any) => {
+            onKeyDown: (props: SuggestionKeyDownProps) => {
               if (props.event.key === "Escape") {
                 if (reactRoot) reactRoot.unmount();
                 if (container) container.remove();

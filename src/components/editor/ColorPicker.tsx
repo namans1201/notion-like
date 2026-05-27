@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import type { Editor } from "@tiptap/core";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Palette } from "lucide-react";
 
@@ -15,7 +16,7 @@ const TEXT_COLORS = [
 ];
 
 interface ColorPickerProps {
-  editor: any;
+  editor: Editor;
 }
 
 export default function ColorPicker({ editor }: ColorPickerProps) {

@@ -20,7 +20,7 @@ export const ToggleBlock = Node.create({
         default: true,
         parseHTML: (element: HTMLElement) =>
           element.getAttribute("data-open") === "true",
-        renderHTML: (attributes: Record<string, any>) => {
+        renderHTML: (attributes: Record<string, unknown>) => {
           return { "data-open": attributes.open ? "true" : "false" };
         },
       },
@@ -28,8 +28,8 @@ export const ToggleBlock = Node.create({
         default: "Toggle",
         parseHTML: (element: HTMLElement) =>
           element.getAttribute("data-title") || "Toggle",
-        renderHTML: (attributes: Record<string, any>) => {
-          return { "data-title": attributes.title || "Toggle" };
+        renderHTML: (attributes: Record<string, unknown>) => {
+          return { "data-title": typeof attributes.title === "string" ? attributes.title : "Toggle" };
         },
       },
     };
