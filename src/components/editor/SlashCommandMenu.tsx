@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Editor, Range, Extension } from "@tiptap/core";
 import { createRoot, Root } from "react-dom/client";
 import Suggestion from "@tiptap/suggestion";
@@ -111,7 +111,7 @@ function CommandList({
 }: {
   items: CommandItem[];
   command: (item: CommandItem) => void;
-  clientRect: (() => DOMRect | null) | null;
+  clientRect?: (() => DOMRect | null) | null;
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -122,6 +122,7 @@ function CommandList({
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (items.length === 0) return;
       if (e.key === "ArrowUp") {
         e.preventDefault();
         setSelectedIndex((i) => (i - 1 + items.length) % items.length);

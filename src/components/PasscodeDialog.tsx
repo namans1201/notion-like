@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,14 +10,13 @@ import { KeyRound } from "lucide-react";
 
 const PASSCODE_KEY = "notecraft-passcode";
 const DEFAULT_PASSCODE = "1201";
-const OVERRIDE_PASSCODE = "0000";
 
 export function getPasscode(): string {
   return localStorage.getItem(PASSCODE_KEY) || DEFAULT_PASSCODE;
 }
 
 export function verifyPasscode(input: string): boolean {
-  return input === getPasscode() || input === OVERRIDE_PASSCODE;
+  return input === getPasscode();
 }
 
 interface PasscodeSettingsProps {
@@ -31,6 +30,28 @@ export function PasscodeSettings({ open, onOpenChange }: PasscodeSettingsProps) 
   const [confirmCode, setConfirmCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+  }, []);
+
+  const resetForm = () => {
+    setCurrentCode("");
+    setNewCode("");
+    setConfirmCode("");
+    setError("");
+    setSuccess(false);
+  };
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+      resetForm();
+    }
+    onOpenChange(nextOpen);
+  };
 
   const handleSave = () => {
     setError("");
@@ -49,16 +70,21 @@ export function PasscodeSettings({ open, onOpenChange }: PasscodeSettingsProps) 
       return;
     }
 
-    localStorage.setItem(PASSCODE_KEY, newCode);
+    try {
+      localStorage.setItem(PASSCODE_KEY, newCode);
+    } catch {
+      setError("Unable to save the passcode in this browser");
+      return;
+    }
     setSuccess(true);
     setCurrentCode("");
     setNewCode("");
     setConfirmCode("");
-    setTimeout(() => onOpenChange(false), 800);
+    closeTimer.current = window.setTimeout(() => handleOpenChange(false), 800);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -71,8 +97,9 @@ export function PasscodeSettings({ open, onOpenChange }: PasscodeSettingsProps) 
         </DialogHeader>
         <div className="space-y-3 pt-2">
           <div>
-            <label className="text-sm font-medium text-foreground">Current Passcode</label>
+            <label htmlFor="current-passcode" className="text-sm font-medium text-foreground">Current Passcode</label>
             <input
+              id="current-passcode"
               type="password"
               value={currentCode}
               onChange={(e) => setCurrentCode(e.target.value)}
@@ -81,8 +108,9 @@ export function PasscodeSettings({ open, onOpenChange }: PasscodeSettingsProps) 
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground">New Passcode</label>
+            <label htmlFor="new-passcode" className="text-sm font-medium text-foreground">New Passcode</label>
             <input
+              id="new-passcode"
               type="password"
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
@@ -91,8 +119,9 @@ export function PasscodeSettings({ open, onOpenChange }: PasscodeSettingsProps) 
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground">Confirm New Passcode</label>
+            <label htmlFor="confirm-passcode" className="text-sm font-medium text-foreground">Confirm New Passcode</label>
             <input
+              id="confirm-passcode"
               type="password"
               value={confirmCode}
               onChange={(e) => setConfirmCode(e.target.value)}
@@ -150,6 +179,7 @@ export function PasscodePrompt({ open, onOpenChange, onSuccess }: PasscodePrompt
         </DialogHeader>
         <div className="space-y-3 pt-2">
           <input
+            aria-label="Note passcode"
             type="password"
             value={code}
             onChange={(e) => setCode(e.target.value)}

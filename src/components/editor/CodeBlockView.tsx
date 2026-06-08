@@ -33,7 +33,7 @@ export default function CodeBlockView({ node, updateAttributes }: ReactNodeViewP
         ))}
       </select>
       <pre>
-        <NodeViewContent as="code" />
+        <NodeViewContent<"code"> as="code" />
       </pre>
     </NodeViewWrapper>
   );

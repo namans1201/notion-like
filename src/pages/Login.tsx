@@ -171,8 +171,9 @@ const HIDDEN_COL = 8;
 export default function Login() {
   const navigate = useNavigate();
   const [hoveredPiece, setHoveredPiece] = useState<number | null>(null);
-  const [phase, setPhase] = useState<"assembling" | "idle" | "fadeTitle" | "splitPieces" | "focusSecret" | "zoomSecret" | "done">("assembling");
+  const [phase, setPhase] = useState<"assembling" | "idle" | "splitPieces" | "focusSecret" | "zoomSecret">("assembling");
   const [assembled, setAssembled] = useState(false);
+  const [loginStarted, setLoginStarted] = useState(false);
 
   // Loose piece drag state
   const [keyPlaced, setKeyPlaced] = useState(false);
@@ -189,6 +190,20 @@ export default function Login() {
     const t2 = setTimeout(() => setPhase("idle"), 3200);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
+
+  useEffect(() => {
+    if (!loginStarted) return;
+
+    const focusTimer = window.setTimeout(() => setPhase("focusSecret"), 1100);
+    const zoomTimer = window.setTimeout(() => setPhase("zoomSecret"), 1900);
+    const navigateTimer = window.setTimeout(() => navigate("/"), 3100);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.clearTimeout(zoomTimer);
+      window.clearTimeout(navigateTimer);
+    };
+  }, [loginStarted, navigate]);
 
   const cols = 12;
   const rows = 7;
@@ -222,10 +237,12 @@ export default function Login() {
   const screenToSvg = useCallback((clientX: number, clientY: number) => {
     const svg = svgElRef.current;
     if (!svg) return { x: 0, y: 0 };
+    const screenMatrix = svg.getScreenCTM();
+    if (!screenMatrix) return { x: 0, y: 0 };
     const pt = svg.createSVGPoint();
     pt.x = clientX;
     pt.y = clientY;
-    const svgPt = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+    const svgPt = pt.matrixTransform(screenMatrix.inverse());
     return { x: svgPt.x, y: svgPt.y };
   }, []);
 
@@ -241,7 +258,7 @@ export default function Login() {
     if (keyPlaced || phase !== "idle") return;
     e.preventDefault();
     e.stopPropagation();
-    (e.target as Element).setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
     const svgPt = screenToSvg(e.clientX, e.clientY);
     setDragging(true);
     setDragPos({ x: svgPt.x - pieceW / 2, y: svgPt.y - pieceH / 2 });
@@ -254,12 +271,15 @@ export default function Login() {
   }, [dragging, screenToSvg, pieceW, pieceH]);
 
   const handleLoosePointerUp = useCallback((e: React.PointerEvent) => {
-    if (!dragging || !dragPos) return;
+    if (!dragging) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
     setDragging(false);
 
-    // Check if dropped close enough to the secret piece
-    const dx = (dragPos.x + pieceW / 2) - (secretBaseX + pieceW / 2);
-    const dy = (dragPos.y + pieceH / 2) - (secretBaseY + pieceH / 2);
+    const svgPoint = screenToSvg(e.clientX, e.clientY);
+    const dx = svgPoint.x - (secretBaseX + pieceW / 2);
+    const dy = svgPoint.y - (secretBaseY + pieceH / 2);
     const snapDist = pieceW * 0.6;
 
     if (Math.abs(dx) < snapDist && Math.abs(dy) < snapDist) {
@@ -270,27 +290,19 @@ export default function Login() {
       // Return to hiding spot
       setDragPos(null);
     }
-  }, [dragging, dragPos, secretBaseX, secretBaseY, pieceW, pieceH]);
+  }, [dragging, screenToSvg, secretBaseX, secretBaseY, pieceW, pieceH]);
 
   const handlePieceClick = useCallback((index: number) => {
     if (index !== SECRET_PIECE || phase !== "idle" || !keyPlaced) return;
 
     localStorage.setItem("notecraft-auth", "true");
+    setLoginStarted(true);
     setPhase("splitPieces");
-    setTimeout(() => setPhase("focusSecret"), 1100);
-    setTimeout(() => setPhase("zoomSecret"), 1900);
-    setTimeout(() => navigate("/"), 3100);
-  }, [phase, navigate, keyPlaced]);
+  }, [phase, keyPlaced]);
 
   return (
     <div className="h-screen w-screen relative overflow-hidden bg-secondary">
-      <div
-        className="absolute inset-0"
-        style={{
-          transition: phase === "done" ? "opacity 0.4s ease" : "none",
-          opacity: phase === "done" ? 0 : 1,
-        }}
-      >
+      <div className="absolute inset-0">
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
           preserveAspectRatio="xMidYMid slice"
@@ -357,7 +369,7 @@ export default function Login() {
             const fallDelay = (distToSecret / maxDist) * 0.35; // tighter ripple
 
             const isAssembling = phase === "assembling";
-            const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret" || phase === "done";
+            const isSplitting = phase === "splitPieces" || phase === "focusSecret" || phase === "zoomSecret";
 
             let tx = baseX;
             let ty = baseY;
@@ -480,6 +492,10 @@ export default function Login() {
               onPointerDown={handleLoosePointerDown}
               onPointerMove={handleLoosePointerMove}
               onPointerUp={handleLoosePointerUp}
+              onPointerCancel={() => {
+                setDragging(false);
+                setDragPos(null);
+              }}
             >
               <path
                 d={secretPiecePath}

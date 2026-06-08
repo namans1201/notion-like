@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import type { Editor } from "@tiptap/core";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Palette } from "lucide-react";

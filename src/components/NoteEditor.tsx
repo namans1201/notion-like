@@ -14,7 +14,16 @@ import { createCodeBlockWithLanguage } from "./editor/CodeBlockWithLanguage";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
 import { TextStyle } from "@tiptap/extension-text-style";
-import { common, createLowlight } from "lowlight";
+import { createLowlight } from "lowlight";
+import bash from "highlight.js/lib/languages/bash";
+import css from "highlight.js/lib/languages/css";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import python from "highlight.js/lib/languages/python";
+import sql from "highlight.js/lib/languages/sql";
+import typescript from "highlight.js/lib/languages/typescript";
+import xml from "highlight.js/lib/languages/xml";
+import yaml from "highlight.js/lib/languages/yaml";
 import GlobalDragHandle from "tiptap-extension-global-drag-handle";
 import { useEffect, useCallback, useRef, useState } from "react";
 import type { Note } from "@/types/note";
@@ -33,7 +42,18 @@ import KeyboardShortcuts from "./editor/KeyboardShortcuts";
 import ColorPicker from "./editor/ColorPicker";
 import EmojiPicker from "./editor/EmojiPicker";
 
-const lowlight = createLowlight(common);
+const lowlight = createLowlight({
+  bash,
+  css,
+  html: xml,
+  javascript,
+  json,
+  python,
+  sql,
+  typescript,
+  xml,
+  yaml,
+});
 
 const EMOJI_LIST = ["📝", "💡", "🎯", "🔥", "⭐", "📌", "🚀", "💎", "🎨", "📚", "✅", "❤️", "🧠", "🌟", "📋"];
 
@@ -66,6 +86,7 @@ export default function NoteEditor({
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
         codeBlock: false,
+        link: false,
       }),
       Placeholder.configure({ placeholder: "Type '/' for commands..." }),
       Highlight,

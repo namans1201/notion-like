@@ -11,6 +11,7 @@ export interface Note {
   starred?: boolean;
   deleted?: boolean;
   deletedAt?: string;
+  deletedWithFolderId?: string;
   coverImage?: string;
   icon?: string;
 }

@@ -8,7 +8,6 @@ const shortcuts = [
   { category: "Text Formatting", items: [
     { keys: `${mod} + B`, action: "Bold" },
     { keys: `${mod} + I`, action: "Italic" },
-    { keys: `${mod} + U`, action: "Underline" },
     { keys: `${mod} + Shift + X`, action: "Strikethrough" },
     { keys: `${mod} + E`, action: "Inline code" },
     { keys: `${mod} + Shift + H`, action: "Highlight" },

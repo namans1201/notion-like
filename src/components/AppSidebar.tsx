@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import {
   Search, Plus, FileText, Trash2, Pin, Pencil, Check, X, Lock, Palette,
-  Star, Tag, Hash,
+  Star, Tag,
 } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 import { useState, useCallback } from "react";
@@ -288,6 +288,7 @@ export default function AppSidebar({
             <button
               onClick={() => setIsCreatingFolder(true)}
               className="p-1 rounded hover:bg-muted text-muted-foreground group-data-[collapsible=icon]:hidden"
+              title="New folder"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -345,42 +346,47 @@ export default function AppSidebar({
                     </div>
                   ) : (
                     <>
-                      <SidebarMenuButton
-                        onClick={() => { onShowTrash(false); onSelectFolder(folder.id); }}
-                        className={`group/folder transition-all ${
-                          dragOverTarget === folder.id
-                            ? "bg-primary/10 ring-2 ring-primary/50"
-                            : activeFolderId === folder.id && !showTrash
-                              ? "bg-muted text-foreground font-medium"
-                              : ""
-                        }`}
-                      >
-                        <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
-                        <span className="flex-1 group-data-[collapsible=icon]:hidden">
-                          {folder.name}
-                          <span className="ml-1 text-xs text-muted-foreground">({allNotes.filter(n => n.folderId === folder.id).length})</span>
-                        </span>
-                        <div className="hidden group-hover/folder:flex items-center gap-0.5 group-data-[collapsible=icon]:hidden">
+                      <div className="relative group/folder">
+                        <SidebarMenuButton
+                          onClick={() => { onShowTrash(false); onSelectFolder(folder.id); }}
+                          className={`transition-all group-hover/folder:pr-16 ${
+                            dragOverTarget === folder.id
+                              ? "bg-primary/10 ring-2 ring-primary/50"
+                              : activeFolderId === folder.id && !showTrash
+                                ? "bg-muted text-foreground font-medium"
+                                : ""
+                          }`}
+                        >
+                          <div className="w-3 h-3 rounded-sm flex-shrink-0" style={{ backgroundColor: folder.color }} />
+                          <span className="flex-1 group-data-[collapsible=icon]:hidden">
+                            {folder.name}
+                            <span className="ml-1 text-xs text-muted-foreground">({allNotes.filter(n => n.folderId === folder.id).length})</span>
+                          </span>
+                        </SidebarMenuButton>
+                        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex opacity-0 group-hover/folder:opacity-100 focus-within:opacity-100 items-center gap-0.5 transition-opacity group-data-[collapsible=icon]:hidden">
                           <button
-                            onClick={(e) => { e.stopPropagation(); setEditingFolderId(folder.id); setEditingName(folder.name); }}
+                            onClick={() => { setEditingFolderId(folder.id); setEditingName(folder.name); }}
                             className="p-0.5 rounded hover:bg-background"
+                            title={`Rename ${folder.name}`}
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={(e) => { e.stopPropagation(); setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id); }}
+                            onClick={() => setColorPickerFolderId(colorPickerFolderId === folder.id ? null : folder.id)}
                             className="p-0.5 rounded hover:bg-background"
+                            title={`Change ${folder.name} color`}
                           >
                             <Palette className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={(e) => { e.stopPropagation(); onDeleteFolder(folder.id); }}
+                            onClick={() => onDeleteFolder(folder.id)}
                             className="p-0.5 rounded hover:bg-background text-destructive"
+                            title={`Delete ${folder.name}`}
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
-                      </SidebarMenuButton>
+                      </div>
                       {colorPickerFolderId === folder.id && (
                         <div className="flex flex-wrap gap-1.5 px-3 py-2 bg-muted/50 rounded-md mx-1 mb-1">
                           {FOLDER_COLORS.map((color) => (
@@ -391,6 +397,7 @@ export default function AppSidebar({
                                 folder.color === color ? "ring-2 ring-ring ring-offset-1 ring-offset-background" : ""
                               }`}
                               style={{ backgroundColor: color }}
+                              title={`Set ${folder.name} color`}
                             />
                           ))}
                         </div>

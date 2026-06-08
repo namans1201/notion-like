@@ -51,23 +51,44 @@ const Index = () => {
     if (pendingNoteId) {
       setUnlockedNotes(prev => new Set(prev).add(pendingNoteId));
       setActiveNoteId(pendingNoteId);
+      setShowTrash(false);
       setPendingNoteId(null);
     }
-  }, [pendingNoteId, setActiveNoteId]);
+  }, [pendingNoteId, setActiveNoteId, setShowTrash]);
 
   const handleToggleLock = useCallback((id: string) => {
     const note = allNotes.find(n => n.id === id);
+    if (!note) return;
+
+    toggleLock(id);
     if (note?.locked) {
-      toggleLock(id);
       setUnlockedNotes(prev => {
         const next = new Set(prev);
         next.delete(id);
         return next;
       });
     } else {
-      toggleLock(id);
+      setActiveNoteId(null);
+      setUnlockedNotes(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     }
-  }, [allNotes, toggleLock]);
+  }, [allNotes, setActiveNoteId, toggleLock]);
+
+  const handleDuplicate = useCallback((id: string) => {
+    const duplicate = duplicateNote(id);
+    if (!duplicate) return;
+
+    if (duplicate.locked) {
+      setPendingNoteId(duplicate.id);
+      setPasscodePromptOpen(true);
+    } else {
+      setActiveNoteId(duplicate.id);
+      setShowTrash(false);
+    }
+  }, [duplicateNote, setActiveNoteId, setShowTrash]);
 
   const trashCount = trashedNotes.length + trashedFolders.length;
 
@@ -173,7 +194,7 @@ const Index = () => {
                 onTogglePin={togglePin}
                 onToggleLock={handleToggleLock}
                 onToggleStar={toggleStar}
-                onDuplicate={duplicateNote}
+                onDuplicate={handleDuplicate}
                 onAddTag={addTag}
                 onRemoveTag={removeTag}
               />
@@ -221,7 +242,10 @@ const Index = () => {
       <PasscodeSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
       <PasscodePrompt
         open={passcodePromptOpen}
-        onOpenChange={setPasscodePromptOpen}
+        onOpenChange={(open) => {
+          setPasscodePromptOpen(open);
+          if (!open) setPendingNoteId(null);
+        }}
         onSuccess={handlePasscodeSuccess}
       />
     </SidebarProvider>

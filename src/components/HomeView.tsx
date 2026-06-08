@@ -1,4 +1,4 @@
-import { FileText, FolderOpen, Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import type { Note, Folder } from "@/types/note";
 const appIcon = "/app-icon.png";
 
@@ -17,8 +17,6 @@ export default function HomeView({
   onSelectNote,
   onCreateNote,
 }: HomeViewProps) {
-  const unfiledNotes = allNotes.filter(n => !n.folderId);
-
   const stripHtml = (html: string) => {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
@@ -76,7 +74,7 @@ export default function HomeView({
             <p className="text-sm text-muted-foreground text-center py-8">No notes yet. Create one!</p>
           ) : (
             <div className="space-y-1">
-              {allNotes
+              {[...allNotes]
                 .sort((a, b) => {
                   if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
                   return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
