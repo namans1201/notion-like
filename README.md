@@ -1,37 +1,46 @@
-# NoteCraft
+# notion-like - branch `deleted`
 
-NoteCraft is a local-first rich-text notes app built with React, TypeScript,
-Vite, Tiptap, Tailwind CSS, and shadcn/ui.
+**This is the latest and most advanced branch in the repository** (2026-06-08
+11:35). Despite the name, nothing of value was discarded here: the branch removes
+files that were never referenced.
 
-## Features
+It is the tip of a three-branch chain:
 
-- Rich-text notes with slash commands, tables, tasks, code blocks, and images
-- Folders, tags, search, pinning, starring, templates, and trash recovery
-- Note passcodes and a puzzle-based workspace lock
-- Local browser persistence with no backend dependency
-- Responsive light and dark interfaces
+`main` -> `Fixed` -> `Fixed-2` -> **`deleted`**
 
-## Development
+For the project overview and the full branch table, see the README on `main`.
 
-Requires Node.js and npm.
+## What this branch changes
 
-```sh
+- 3 commits ahead, 0 commits behind `main`
+- 86 files changed, 3865 insertions, 7937 deletions
+- Commits: "Fixed config file", "Fixed versions with eliminations", then "Deleted unused files"
+
+The final commit removes unreferenced files, mostly shadcn/ui primitives that
+were scaffolded in but never imported. The large deletion count is that cleanup.
+It also carries the config repair from `Fixed` and the version pinning from
+`Fixed-2`.
+
+## Why this is the branch to use
+
+It is a strict superset of `main`, `Fixed` and `Fixed-2`. All three are fully
+contained in it, and it is 0 commits behind `main`, so merging it into `main`
+would be a fast-forward with no conflicts to resolve.
+
+The default branch `main` is the oldest tip of the four, so visitors to the
+repository currently land on the state before the config repair, the version
+pinning and the cleanup.
+
+## A note on the name
+
+`deleted` reads like a discarded branch rather than the most current state, which
+is what it actually is. Renaming it to something like `cleanup`, or merging it
+into `main` and deleting the three intermediates, would make the repository
+easier to navigate.
+
+## Run
+
+```bash
 npm install
 npm run dev
 ```
-
-The development server runs at `http://localhost:8080`.
-
-## Validation
-
-```sh
-npm run check
-```
-
-This runs strict TypeScript checking, ESLint, and the production build.
-
-## Storage
-
-Notes, folders, theme state, authentication state, and the note passcode are
-stored in `localStorage`. The note lock is a local privacy feature, not
-encryption; anyone with access to the browser profile can inspect stored data.
