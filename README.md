@@ -1,73 +1,41 @@
-# Welcome to your Lovable project
+# notion-like - branch `Fixed`
 
-## Project info
+A dependency and configuration repair pass on top of `main`. This is the first
+link in a three-branch chain:
 
-**URL**: https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2
+`main` -> **`Fixed`** -> `Fixed-2` -> `deleted`
 
-## How can I edit this code?
+For the project overview and the full branch table, see the README on `main`.
 
-There are several ways of editing your application.
+## What this branch changes
 
-**Use Lovable**
+- 1 commit ahead, 0 commits behind `main`
+- 13 files changed, 3456 insertions, 2772 deletions
+- Commit: "Fixed config file"
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2) and start prompting.
+Most of the line count is lockfile churn. The meaningful edits are:
 
-Changes made via Lovable will be committed automatically to this repo.
+| File | Change |
+| --- | --- |
+| `tailwind.config.ts` | configuration fix |
+| `src/components/ui/command.tsx` | single-line fix |
+| `src/components/ui/textarea.tsx` | single-line fix |
 
-**Use your preferred IDE**
+No editor features are added or removed here. The block editor, slash commands,
+bubble toolbar, callouts, toggles and code blocks are all inherited from `main`
+unchanged.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Status
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+**Not the latest.** Two branches build further on this one, and `deleted` is the
+tip of the chain. This branch is superseded by both `Fixed-2` and `deleted`.
 
-Follow these steps:
+Being 0 commits behind `main` means nothing here has diverged; this is a straight
+line of history.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+## Run
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
