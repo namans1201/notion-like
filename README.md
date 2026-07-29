@@ -1,37 +1,37 @@
-# NoteCraft
+# notion-like - branch `Fixed-2`
 
-NoteCraft is a local-first rich-text notes app built with React, TypeScript,
-Vite, Tiptap, Tailwind CSS, and shadcn/ui.
+Version pinning and dependency elimination, building on `Fixed`. This is the
+second link in a three-branch chain:
 
-## Features
+`main` -> `Fixed` -> **`Fixed-2`** -> `deleted`
 
-- Rich-text notes with slash commands, tables, tasks, code blocks, and images
-- Folders, tags, search, pinning, starring, templates, and trash recovery
-- Note passcodes and a puzzle-based workspace lock
-- Local browser persistence with no backend dependency
-- Responsive light and dark interfaces
+For the project overview and the full branch table, see the README on `main`.
 
-## Development
+## What this branch changes
 
-Requires Node.js and npm.
+- 2 commits ahead, 0 commits behind `main`
+- 30 files changed, 3870 insertions, 2999 deletions
+- Commits: "Fixed config file" (inherited from `Fixed`), then "Fixed versions with eliminations"
 
-```sh
+Adds to the `Fixed` work by pinning dependency versions and removing packages
+that were not needed. Beyond the lockfile, it touches:
+
+| File | Change |
+| --- | --- |
+| `tsconfig.app.json` | compiler options adjusted, 10 lines |
+| `vite.config.ts` | 4 lines added |
+| `tailwind.config.ts` | carried over from `Fixed` |
+
+## Status
+
+**Not the latest.** `deleted` builds on this branch and is the tip of the chain.
+
+Because this branch contains everything in `Fixed`, that branch is redundant once
+this one exists.
+
+## Run
+
+```bash
 npm install
 npm run dev
 ```
-
-The development server runs at `http://localhost:8080`.
-
-## Validation
-
-```sh
-npm run check
-```
-
-This runs strict TypeScript checking, ESLint, and the production build.
-
-## Storage
-
-Notes, folders, theme state, authentication state, and the note passcode are
-stored in `localStorage`. The note lock is a local privacy feature, not
-encryption; anyone with access to the browser profile can inspect stored data.
