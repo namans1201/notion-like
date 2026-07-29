@@ -1,73 +1,93 @@
-# Welcome to your Lovable project
+# notion-like
 
-## Project info
+A Notion-style block editor in the browser. Rich-text notes with slash commands,
+a selection bubble toolbar, callouts, collapsible toggles, syntax-highlighted
+code blocks with per-block language selection, emoji picking, colour styling,
+keyboard shortcuts, note templates, passcode-protected notes and a trash view.
 
-**URL**: https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2
+Originally scaffolded from a Lovable template, then developed well past it: 276
+commits on the main line.
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **Slash command menu** for inserting blocks, `editor/SlashCommandMenu.tsx`
+- **Bubble toolbar** on text selection, `editor/BubbleToolbar.tsx`
+- **Custom block types**: callouts (`CalloutExtension.ts`) and collapsible
+  toggles (`ToggleExtension.ts`)
+- **Code blocks** with a language selector, `editor/CodeBlockWithLanguage.tsx`
+- **Spelling and grammar toggle**, the most recent feature on the main line
+- **Emoji picker** and **colour picker**
+- **Keyboard shortcuts**, `editor/KeyboardShortcuts.tsx`
+- **Templates** via `TemplateDialog.tsx`
+- **Passcode protection** via `PasscodeDialog.tsx`
+- **Trash** with restore, `TrashView.tsx`
 
-**Use Lovable**
+## Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2) and start prompting.
+- Vite, React, TypeScript
+- Tailwind CSS with shadcn/ui, the full primitive set under `src/components/ui/`
+- 68 runtime dependencies
 
-Changes made via Lovable will be committed automatically to this repo.
+## Structure
 
-**Use your preferred IDE**
+```
+src/
+  App.tsx
+  components/
+    HomeView.tsx          note list and landing view
+    NoteEditor.tsx         the editor shell
+    AppSidebar.tsx         navigation
+    Header.tsx
+    HeroSection.tsx, IntroSection.tsx, ArticleCard.tsx
+    TrashView.tsx          deleted notes
+    TemplateDialog.tsx     note templates
+    PasscodeDialog.tsx     per-note passcode gate
+    editor/
+      SlashCommandMenu.tsx
+      BubbleToolbar.tsx
+      CalloutExtension.ts
+      ToggleExtension.ts
+      CodeBlockWithLanguage.tsx
+      EmojiPicker.tsx
+      ColorPicker.tsx
+      KeyboardShortcuts.tsx
+    ui/                    shadcn primitives
+```
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Run
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+```bash
+npm run build     # production build
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Branches
 
-**Use GitHub Codespaces**
+The three non-default branches form a single linear chain built on top of `main`,
+not independent alternatives. Each includes the one before it:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+`main` -> `Fixed` -> `Fixed-2` -> `deleted`
 
-## What technologies are used for this project?
+| Branch | Head | Last commit | Relative to `main` | What it contains |
+| --- | --- | --- | --- | --- |
+| `main` (default) | `aeb61192` | 2026-03-08 | baseline | 276 commits of feature work, ending with the spell-check toggle and undo line. This is the oldest tip of the four, and every other branch builds on it. |
+| `Fixed` | `cef3cfdf` | 2026-05-27 | 1 ahead, 0 behind | Dependency and config repair pass. 13 files changed, 3456 insertions, 2772 deletions, largely lockfile churn plus fixes to `tailwind.config.ts`, `command.tsx` and `textarea.tsx`. Commit: "Fixed config file". |
+| `Fixed-2` | `462c7eab` | 2026-06-08 11:06 | 2 ahead, 0 behind | Adds version pinning and removals on top of `Fixed`. 30 files changed, 3870 insertions, 2999 deletions, touching `tsconfig.app.json` and `vite.config.ts`. Commit: "Fixed versions with eliminations". |
+| `deleted` | `0c775e8d` | 2026-06-08 11:35 | 3 ahead, 0 behind | Latest. Removes unused files on top of `Fixed-2`, mostly unreferenced shadcn primitives. 86 files changed, 3865 insertions, 7937 deletions. The large deletion count is the cleanup itself. Commit: "Deleted unused files". |
 
-This project is built with:
+**Latest branch: `deleted`**, 2026-06-08 11:35, and it is the tip of the chain.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Every branch is 0 commits behind `main`, so nothing has diverged; this is a
+straight line. `deleted` is a strict superset of all three others, which means
+merging it into `main` is a fast-forward with no conflicts.
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/7410f81b-8218-4f2d-bb32-1ba1f84eabb2) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Worth noting that the default branch `main` is the **oldest** of the four tips.
+Visitors therefore land on the state before the config repair and cleanup work.
+The branch name `deleted` also reads like a discard rather than the most advanced
+state, which it is. Consider merging `deleted` into `main` and then removing the
+three intermediate branches, or at least renaming `deleted` to something like
+`cleanup` to reflect what it holds.
