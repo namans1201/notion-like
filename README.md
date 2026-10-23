@@ -1,4 +1,4 @@
-# notion-like
+# Blocksmith
 
 A Notion-style block editor in the browser. Rich-text notes with slash commands,
 a selection bubble toolbar, callouts, collapsible toggles, syntax-highlighted
